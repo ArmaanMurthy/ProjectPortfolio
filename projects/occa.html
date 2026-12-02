@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OCCA · Armaan Murthy</title>
+<meta name="description" content="Engineering projects designed, built and tested by Armaan Murthy, 2024–2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a href="../index.html">Armaan Murthy</a>
+  <details>
+    <summary>Projects</summary>
+    <nav class="menu" aria-label="Projects">
+      <a href="../index.html">Overview<span>All five projects</span></a>
+      <a href="../projects/occa.html" aria-current="page">OCCA<span>Jun–Nov 2026</span></a>
+      <a href="../projects/helping-hand.html">Helping Hand<span>Jun 2025–Jun 2026</span></a>
+      <a href="../projects/lightning-spear.html">Lightning Spear<span>May–Jul 2026</span></a>
+      <a href="../projects/mech-suit.html">Mech Suit<span>Jul 2025–present</span></a>
+      <a href="../projects/cannon.html">Cannon<span>Jun–Nov 2024</span></a>
+    </nav>
+  </details>
+</header>
+
+<div class="shell">
+  <aside class="side">
+    <div class="who">
+      <a href="../index.html">Armaan Murthy</a>
+      <p>Hands-on project portfolio</p>
+    </div>
+    <nav aria-label="Projects">
+      <h2>Projects</h2>
+      <ol>
+        <li><a href="../projects/occa.html" aria-current="page">OCCA<span>Jun–Nov 2026</span></a></li>
+        <li><a href="../projects/helping-hand.html">Helping Hand<span>Jun 2025–Jun 2026</span></a></li>
+        <li><a href="../projects/lightning-spear.html">Lightning Spear<span>May–Jul 2026</span></a></li>
+        <li><a href="../projects/mech-suit.html">Mech Suit<span>Jul 2025–present</span></a></li>
+        <li><a href="../projects/cannon.html">Cannon<span>Jun–Nov 2024</span></a></li>
+      </ol>
+    </nav>
+    <p class="foot">Every project page opens with a video of the build working.</p>
+  </aside>
+
+  <main id="main">
+    <header class="p-head">
+      <p class="pos">Project 1 of 5</p>
+      <h1>OCCA: occupancy-controlled cooling</h1>
+      <p>An offline device that counts the people in a room and sets an ordinary air conditioner to match. It switches the AC off when the room is empty, lowers the set temperature as more people arrive, and switches to dry mode when the air gets humid. It talks to the AC by infrared, the way the AC's own remote does, so nothing on the AC has to be rewired or replaced.</p>
+    </header>
+
+    <figure class="hero"><video src="../assets/media/occa/iris-presentation.mp4" poster="../assets/media/occa/iris-presentation.jpg" playsinline controls preload="auto" aria-label="OCCA project video made for IRIS National Fair"></video></figure>
+    <p class="cap">The video I made for IRIS National Fair 2026–27.</p>
+
+    <dl class="facts">
+      <div><dt>Dates</dt><dd>June–November 2026</dd></div>
+      <div><dt>Cost</dt><dd>₹3,514 (Version 2)</dd></div>
+      <div><dt>Built with</dt><dd>Raspberry Pi Zero 2 W, wide-angle camera, DHT11, OLED, IR LEDs</dd></div>
+      <div><dt>Recognition</dt><dd>Silver medal, IRIS National Fair 2026–27</dd></div>
+    </dl>
+
+    <section class="sec">
+      <h2>Why I built it</h2>
+      <div>
+<p>At a family gathering the living room kept filling up and then emptying out, and the AC stayed on the same setting all evening. It was stuffy when the room was packed and still running after everyone had left.</p>
+<p>Summers are getting hotter and more ACs are being bought every year. I talked to engineers at Blue Star, the AC maker, and they told me cooling based on how many people are in the room was one way to cut the energy ACs use. I built OCCA to test that.</p></div>
+    </section>
+    <section class="sec full">
+      <h2>Demo</h2>
+      <div>
+<div class="gallery">
+<figure class="wide"><video src="../assets/media/occa/demo.mp4" poster="../assets/media/occa/demo.jpg" controls playsinline preload="none" aria-label="Demo shown at IRIS National Fair: the AC turns on when someone is detected and switches off after the room has been empty."></video><figcaption>Demo shown at IRIS National Fair: the AC turns on when someone is detected and switches off after the room has been empty.</figcaption></figure>
+</div></div>
+    </section>
+    <section class="sec">
+      <h2>How it works</h2>
+      <div>
+<p>A wide-angle camera on a Raspberry Pi Zero 2 W counts the faces in the room. The detection runs on the Pi itself, so no images are stored or sent anywhere and no internet is needed. A DHT11 sensor measures humidity.</p>
+<p>The Pi then sends the AC one complete infrared command, built from the manufacturer's protocol with its checksum. A transistor drives the two IR LEDs so the signal reaches the AC from across the room. The device uses less than 1% of the energy the AC does.</p>
+<table class="rules">
+  <thead><tr><th>People in the room</th><th>What OCCA does</th></tr></thead>
+  <tbody>
+    <tr><td>0, for 3 minutes</td><td>Switches the AC off</td></tr>
+    <tr><td>1</td><td>Cools at the base temperature</td></tr>
+    <tr><td>2–3</td><td>Base − 1 °C</td></tr>
+    <tr><td>4–5</td><td>Base − 2 °C</td></tr>
+    <tr><td>6 or more</td><td>Base − 3 °C</td></tr>
+    <tr><td>Humidity ≥ 65% for 10 min</td><td>Switches to dry mode</td></tr>
+  </tbody>
+</table>
+<p class="src">The base temperature comes from the India Model for Adaptive Comfort for the current month, because people in India get used to the season and a slightly warmer setting stays comfortable in hot months.</p></div>
+    </section>
+    <section class="sec full">
+      <h2>Challenges</h2>
+      <div>
+<dl class="learn">
+  <dt>Counting, not just presence</dt><dd>My first prototype used a radar presence sensor. It could tell someone was in the room but not how many, and the temperature rule needs a count. I switched to a camera.</dd>
+  <dt>People "disappearing"</dt><dd>The camera only counts faces turned towards it, so someone looking down at their phone dropped out of the count and the AC clicked off and on. The controller now holds the highest count for 30 seconds and waits for the room to stay empty before switching off.</dd>
+  <dt>Faulty remote codes</dt><dd>I first recorded IR codes from the AC's remote. Decoding them against the manufacturer's protocol sheet showed four faults, including an "energy saver" button that actually sent sleep mode. Now every command is generated from the specification.</dd>
+  <dt>Camera view</dt><dd>Version 1's AI camera only saw an 85° cone up to about 3 m, so people at the sides of the room were missed. Version 2 uses a wide-angle camera on a Raspberry Pi, which sees the whole seating area.</dd>
+  <dt>IR range</dt><dd>In Version 1 the IR LEDs ran straight off a GPIO pin, which limited how far the signal reached. Version 2 drives them through a BC547 transistor.</dd>
+  <dt>Cost</dt><dd>Version 1 cost ₹5,753, mostly because of the CO₂ sensor. Swapping it for a DHT11 humidity sensor brought Version 2 down to ₹3,514.</dd>
+</dl></div>
+    </section>
+    <section class="sec full">
+      <h2>Testing</h2>
+      <div>
+<p>I tested both versions at Blue Star, on an inverter split AC in a closed room. A Masibus energy meter, with a current transformer clamped around the AC's supply wire, measured how much energy the AC used.</p>
+<p>In the Version 1 test, OCCA controlled the AC for four hours while I changed the number of people in the room, including a full hour with nobody there. Then the AC ran for four hours at a fixed 23 °C with the same pattern of people, the way a normal user would run it. Every 15 minutes I wrote down the number of people, the set temperature, the AC's state and the meter reading. For Version 2, OCCA ran the AC for 4.5 hours with a similar pattern of people, and I checked the head count against the room on a live camera view in a phone browser.</p>
+<div class="gallery">
+<figure><button class="zoom" type="button" aria-label="Enlarge photo: Live camera view during the Version 2 test: two people counted, AC cooling at 24 °C"><img src="../assets/media/occa/detect-two.jpg" alt="Live camera view during the Version 2 test: two people counted, AC cooling at 24 °C" loading="lazy"></button><figcaption>Live camera view during the Version 2 test: two people counted, AC cooling at 24 °C</figcaption></figure>
+<figure><button class="zoom" type="button" aria-label="Enlarge photo: Three people counted, including two looking down at their phones"><img src="../assets/media/occa/detect-three.jpg" alt="Three people counted, including two looking down at their phones" loading="lazy"></button><figcaption>Three people counted, including two looking down at their phones</figcaption></figure>
+</div></div>
+    </section>
+    <section class="sec">
+      <h2>Results</h2>
+      <div>
+<table>
+  <thead><tr><th>Test</th><th>Without OCCA</th><th>With OCCA</th><th>Saved</th></tr></thead>
+  <tbody>
+    <tr><td>Version 1, 24 Sep 2026, 4 h</td><td>4.78 kWh</td><td>3.04 kWh</td><td class="big">36.4%</td></tr>
+    <tr><td>Version 2, 20 Nov 2026, 4.5 h</td><td>2.24 kWh*</td><td>1.67 kWh</td><td class="big">25.6%</td></tr>
+  </tbody>
+</table>
+<p class="src">Blue Star's R&amp;D team validated the results (letter below). At these savings the device pays back its cost in about 360 days. *Only a 30-minute run without the device was possible for Version 2, so its baseline is estimated and the two savings can't be compared directly.</p></div>
+    </section>
+    <section class="sec full">
+      <h2>Build</h2>
+      <div><div class="gallery">
+<figure class="tall"><button class="zoom" type="button" aria-label="Enlarge photo: Version 2 on the wall. The display shows the head count, temperature, humidity and the setting sent to the AC."><img src="../assets/media/occa/device-v2.jpg" alt="Version 2 on the wall. The display shows the head count, temperature, humidity and the setting sent to the AC." loading="lazy"></button><figcaption>Version 2 on the wall. The display shows the head count, temperature, humidity and the setting sent to the AC.</figcaption></figure>
+<figure class="tall"><button class="zoom" type="button" aria-label="Enlarge photo: Version 1, next to the AC remote it replaces"><img src="../assets/media/occa/device-v1.jpg" alt="Version 1, next to the AC remote it replaces" loading="lazy"></button><figcaption>Version 1, next to the AC remote it replaces</figcaption></figure>
+<figure class="wide contain"><button class="zoom" type="button" aria-label="Enlarge photo: Version 2 enclosure, modelled in Onshape"><img src="../assets/media/occa/cad-v2.jpg" alt="Version 2 enclosure, modelled in Onshape" loading="lazy"></button><figcaption>Version 2 enclosure, modelled in Onshape</figcaption></figure>
+</div></div>
+    </section>
+    <section class="sec full">
+      <h2>IRIS National Fair</h2>
+      <div><div class="gallery">
+<figure class="tall"><button class="zoom" type="button" aria-label="Enlarge photo: With the silver medal"><img src="../assets/media/occa/iris-medal.jpg" alt="With the silver medal" loading="lazy"></button><figcaption>With the silver medal</figcaption></figure>
+<figure class="tall"><button class="zoom" type="button" aria-label="Enlarge photo: My booth"><img src="../assets/media/occa/iris-booth.jpg" alt="My booth" loading="lazy"></button><figcaption>My booth</figcaption></figure>
+<figure class="wide"><button class="zoom" type="button" aria-label="Enlarge photo: Silver medal winners at IRIS National Fair 2026–27"><img src="../assets/media/occa/iris-medalists.jpg" alt="Silver medal winners at IRIS National Fair 2026–27" loading="lazy"></button><figcaption>Silver medal winners at IRIS National Fair 2026–27</figcaption></figure>
+</div></div>
+    </section>
+    <section class="sec full">
+      <h2>What I learned</h2>
+      <div>
+<dl class="learn">
+  <dt>Embedded programming</dt><dd>Programming the ESP32 in the Arduino IDE: several I²C devices on one bus, non-blocking code with timers, FreeRTOS tasks and a small web dashboard.</dd>
+  <dt>Infrared protocols</dt><dd>Decoding the remote's signals bit by bit against the protocol sheet, including the carrier, timing and checksum, and building correct packets from the specification.</dd>
+  <dt>CAD and 3D printing</dt><dd>Designing both enclosures in Onshape with openings for the camera, sensor, display and IR LEDs, then printing them.</dd>
+  <dt>Electronics</dt><dd>Designing the circuit and soldering it onto a Zero PCB, including the transistor driver for the IR LEDs.</dd>
+  <dt>Testing</dt><dd>Planning a controlled comparison with a calibrated energy meter, recording readings every 15 minutes and working out the savings.</dd>
+</dl></div>
+    </section>
+    <section class="sec full">
+      <h2>Documents</h2>
+      <div><div class="pdf short">
+  <header><b>Blue Star validation letter</b><span>PDF, 1 page. <a href="../assets/docs/occa/Blue-Star-validation-letter.pdf" target="_blank" rel="noopener">Open the PDF</a></span></header>
+  <div class="pages" tabindex="0" role="region" aria-label="Blue Star validation letter, scrollable">
+<img src="../assets/docs/occa/Blue-Star-validation-letter-pages/p-1.jpg" alt="Blue Star validation letter, page 1" loading="lazy">
+  </div>
+</div>
+<div class="pdf">
+  <header><b>Project report</b><span>PDF, 33 pages. <a href="../assets/docs/occa/OCCA-report.pdf" target="_blank" rel="noopener">Open the PDF</a></span></header>
+  <div class="pages" tabindex="0" role="region" aria-label="Project report, scrollable">
+<img src="../assets/docs/occa/OCCA-report-pages/p-01.jpg" alt="Project report, page 1" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-02.jpg" alt="Project report, page 2" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-03.jpg" alt="Project report, page 3" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-04.jpg" alt="Project report, page 4" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-05.jpg" alt="Project report, page 5" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-06.jpg" alt="Project report, page 6" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-07.jpg" alt="Project report, page 7" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-08.jpg" alt="Project report, page 8" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-09.jpg" alt="Project report, page 9" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-10.jpg" alt="Project report, page 10" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-11.jpg" alt="Project report, page 11" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-12.jpg" alt="Project report, page 12" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-13.jpg" alt="Project report, page 13" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-14.jpg" alt="Project report, page 14" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-15.jpg" alt="Project report, page 15" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-16.jpg" alt="Project report, page 16" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-17.jpg" alt="Project report, page 17" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-18.jpg" alt="Project report, page 18" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-19.jpg" alt="Project report, page 19" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-20.jpg" alt="Project report, page 20" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-21.jpg" alt="Project report, page 21" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-22.jpg" alt="Project report, page 22" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-23.jpg" alt="Project report, page 23" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-24.jpg" alt="Project report, page 24" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-25.jpg" alt="Project report, page 25" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-26.jpg" alt="Project report, page 26" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-27.jpg" alt="Project report, page 27" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-28.jpg" alt="Project report, page 28" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-29.jpg" alt="Project report, page 29" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-30.jpg" alt="Project report, page 30" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-31.jpg" alt="Project report, page 31" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-32.jpg" alt="Project report, page 32" loading="lazy">
+<img src="../assets/docs/occa/OCCA-report-pages/p-33.jpg" alt="Project report, page 33" loading="lazy">
+  </div>
+</div></div>
+    </section>
+
+    <nav class="pager" aria-label="Previous and next project">
+      <a href="../index.html"><span>All projects</span><b>Overview</b></a>
+      <a class="next" href="../projects/helping-hand.html"><span>Next project</span><b>Helping Hand</b></a>
+    </nav>
+  </main>
+</div>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

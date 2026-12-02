@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lightning Spear · Armaan Murthy</title>
+<meta name="description" content="Engineering projects designed, built and tested by Armaan Murthy, 2024–2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a href="../index.html">Armaan Murthy</a>
+  <details>
+    <summary>Projects</summary>
+    <nav class="menu" aria-label="Projects">
+      <a href="../index.html">Overview<span>All five projects</span></a>
+      <a href="../projects/occa.html">OCCA<span>Jun–Nov 2026</span></a>
+      <a href="../projects/helping-hand.html">Helping Hand<span>Jun 2025–Jun 2026</span></a>
+      <a href="../projects/lightning-spear.html" aria-current="page">Lightning Spear<span>May–Jul 2026</span></a>
+      <a href="../projects/mech-suit.html">Mech Suit<span>Jul 2025–present</span></a>
+      <a href="../projects/cannon.html">Cannon<span>Jun–Nov 2024</span></a>
+    </nav>
+  </details>
+</header>
+
+<div class="shell">
+  <aside class="side">
+    <div class="who">
+      <a href="../index.html">Armaan Murthy</a>
+      <p>Hands-on project portfolio</p>
+    </div>
+    <nav aria-label="Projects">
+      <h2>Projects</h2>
+      <ol>
+        <li><a href="../projects/occa.html">OCCA<span>Jun–Nov 2026</span></a></li>
+        <li><a href="../projects/helping-hand.html">Helping Hand<span>Jun 2025–Jun 2026</span></a></li>
+        <li><a href="../projects/lightning-spear.html" aria-current="page">Lightning Spear<span>May–Jul 2026</span></a></li>
+        <li><a href="../projects/mech-suit.html">Mech Suit<span>Jul 2025–present</span></a></li>
+        <li><a href="../projects/cannon.html">Cannon<span>Jun–Nov 2024</span></a></li>
+      </ol>
+    </nav>
+    <p class="foot">Every project page opens with a video of the build working.</p>
+  </aside>
+
+  <main id="main">
+    <header class="p-head">
+      <p class="pos">Project 3 of 5</p>
+      <h1>Lightning Spear</h1>
+      <p>A handheld spear that makes a high-voltage plasma arc between two electrodes at its tip. A battery powers a ZVS driver, which drives a flyback transformer to step the voltage up.</p>
+    </header>
+
+    <figure class="hero"><video src="../assets/media/lightning-spear/demo.mp4" poster="../assets/media/lightning-spear/demo.jpg" playsinline controls preload="auto" aria-label="The Lightning Spear producing an arc"></video></figure>
+    <p class="cap">Switching the spear on and producing an arc.</p>
+
+    <dl class="facts">
+      <div><dt>Dates</dt><dd>May–July 2026</dd></div>
+      <div><dt>Built with</dt><dd>ZVS driver, flyback transformer, battery, two electrodes</dd></div>
+    </dl>
+
+    <section class="sec">
+      <h2>How it works</h2>
+      <div>
+<p>The battery and power switch sit at the bottom of the shaft. The ZVS driver turns the battery's DC into a high-frequency current for the flyback transformer, and the transformer's high-voltage output goes to the two electrodes at the top, where the arc forms.</p></div>
+    </section>
+    <section class="sec full">
+      <h2>Build</h2>
+      <div><div class="gallery">
+<figure class="wide"><video src="../assets/media/lightning-spear/explanation.mp4" poster="../assets/media/lightning-spear/explanation.jpg" controls playsinline preload="none" aria-label="Walking through the parts, then the arc in the dark"></video><figcaption>Walking through the parts, then the arc in the dark</figcaption></figure>
+<figure class="tall"><button class="zoom" type="button" aria-label="Enlarge photo: The finished spear"><img src="../assets/media/lightning-spear/spear.jpg" alt="The finished spear" loading="lazy"></button><figcaption>The finished spear</figcaption></figure>
+</div></div>
+    </section>
+    <section class="sec">
+      <h2>What I learned</h2>
+      <div>
+<p>I built the spear to learn high-voltage electronics. I learnt how a ZVS driver and a flyback transformer work together to step a battery's voltage up far enough to make an arc, and how to wire and fit them into a handheld shaft.</p></div>
+    </section>
+
+    <nav class="pager" aria-label="Previous and next project">
+      <a href="../projects/helping-hand.html"><span>Previous project</span><b>Helping Hand</b></a>
+      <a class="next" href="../projects/mech-suit.html"><span>Next project</span><b>Mech Suit</b></a>
+    </nav>
+  </main>
+</div>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

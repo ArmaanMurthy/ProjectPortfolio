@@ -22,6 +22,7 @@
 // has clicked something on the site, so fall back to muted with a "Turn sound on" button.
 (function () {
   document.querySelectorAll('.hero video').forEach(function (v) {
+    if (v.hasAttribute('data-silent')) { v.play().catch(function () {}); return; }
     var btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'sound'; btn.textContent = 'Turn sound on'; btn.hidden = true;
     v.parentNode.appendChild(btn);
@@ -34,4 +35,33 @@
       v.play().catch(function () {});
     });
   });
+})();
+
+// Highlight the section being read, in the sidebar list and the "Jump to" bar.
+(function () {
+  var secs = Array.prototype.slice.call(document.querySelectorAll('.sec[id]'));
+  if (!secs.length) return;
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a, .jump a'));
+  var bar = document.querySelector('.jump');
+  var current = null;
+  function update() {
+    var line = window.innerHeight * 0.3, id = null;
+    secs.forEach(function (s) { if (s.getBoundingClientRect().top <= line) id = s.id; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) id = secs[secs.length - 1].id;
+    if (id === current) return;
+    current = id;
+    links.forEach(function (a) {
+      var on = a.getAttribute('href') === '#' + id;
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+      if (on && bar && bar.contains(a) && bar.scrollWidth > bar.clientWidth) {
+        bar.scrollLeft = a.offsetLeft - bar.clientWidth / 2 + a.offsetWidth / 2;
+      }
+    });
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; update(); }); }
+  }, { passive: true });
+  update();
 })();

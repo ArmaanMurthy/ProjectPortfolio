@@ -1,15 +1,15 @@
 #!/bin/bash
 # Converts the selected source media into web-ready files in assets/media/.
 # Usage: bash scripts/build-media.sh   (run from the repo root)
-# Manifest format: kind|source|destination|poster time|trim start|trim end|crf
-#   (the last four are optional and only used for videos)
+# Manifest format: kind|source|destination|poster time|trim start|trim end|crf|mute
+#   (the last five are optional and only used for videos; mute=1 drops the audio)
 #   img  -> JPEG, long edge 1600px, quality 80
 #   vid  -> H.264 MP4, long edge <=1280px, CRF 26, audio kept (AAC 96k), plus a poster JPEG
 set -u
 SRC="Source/Armaan Project materials"
 OUT="assets/media"
 
-while IFS='|' read -r kind src dest t ss to crf; do
+while IFS='|' read -r kind src dest t ss to crf mute; do
   [ -z "$kind" ] && continue
   in="$SRC/$src"
   out="$OUT/$dest"
@@ -22,9 +22,11 @@ while IFS='|' read -r kind src dest t ss to crf; do
       trim=""
       [ -n "${ss:-}" ] && trim="$trim -ss $ss"
       [ -n "${to:-}" ] && trim="$trim -to $to"
+      audio="-c:a aac -b:a 96k -ac 2"
+      [ "${mute:-}" = "1" ] && audio="-an"
       ffmpeg -nostdin -v error -y $trim -i "$in" \
         -vf "scale='if(gt(iw,ih),min(1280,iw),-2)':'if(gt(iw,ih),-2,min(1280,ih))',format=yuv420p" \
-        -c:v libx264 -preset slow -crf ${crf:-26} -profile:v high -c:a aac -b:a 96k -ac 2 \
+        -c:v libx264 -preset slow -crf ${crf:-26} -profile:v high $audio \
         -movflags +faststart "$out"
     fi
     ffmpeg -nostdin -v error -y -ss "${t:-1}" -i "$out" -frames:v 1 -q:v 3 "${out%.mp4}.jpg"
@@ -51,9 +53,9 @@ img|Mech Suit(July 2025-Present)/Use this(1).jpeg|mech-suit/early-build.jpg
 img|Mech Suit(July 2025-Present)/Mech Suit WEbsite/Use this Drawing Left View.jpeg|mech-suit/drawing-left.jpg
 img|Mech Suit(July 2025-Present)/Mech Suit WEbsite/Use this Drawing Right View.jpeg|mech-suit/drawing-right.jpg
 img|Mech Suit(July 2025-Present)/Mech Suit WEbsite/Use this Drawing front view.jpeg|mech-suit/drawing-front.jpg
-vid|Mech Suit(July 2025-Present)/Mech Suit WEbsite/hero Use this Armaan in Mech Suit moving.mov|mech-suit/moving.mp4|14
+vid|Mech Suit(July 2025-Present)/Mech Suit WEbsite/hero Use this Armaan in Mech Suit moving.mov|mech-suit/moving.mp4|4|0|10||1
 img|Mech Suit(July 2025-Present)/Mech Suit WEbsite/new image.jpeg|mech-suit/in-suit.jpg
-vid|Mech Suit(July 2025-Present)/Mech Suit WEbsite/new video of saw arm(cut the last 10 seconds).mov|mech-suit/saw.mp4|20|0|37.7
+vid|Mech Suit(July 2025-Present)/Mech Suit WEbsite/new video of saw arm(cut the last 10 seconds).mov|mech-suit/saw.mp4|6|26.5|43.75
 vid|Mech Suit(July 2025-Present)/Mech Suit WEbsite/maybe use this Extreme begining explanation of plan of structure.mov|mech-suit/plan.mp4|6
 img|Lightning Spear(May 2026-July 2026)/Spear Website/use this over the wood one WhatsApp Image 2026-12-02 at 20.52.15.jpeg|lightning-spear/spear.jpg
 vid|Lightning Spear(May 2026-July 2026)/Spear Website/Hero Use this Demo WhatsApp Video 2026-11-26 at 19.46.47.mp4|lightning-spear/demo.mp4|14
@@ -65,3 +67,13 @@ vid|Helping Hand(June 2025-June 2026)/Helping Hand Website/Use this Helping Hand
 vid|Helping Hand(June 2025-June 2026)/Helping Hand Website/must use this Version 1 Voice control explanation table mounted.mov|helping-hand/v1-explanation.mp4|40|||28
 vid|Cannon (June 2024-November 2024)/Cannon Website/Use this Description of Work.mov|cannon/description.mp4|20|||28
 EOF
+
+# Apply any EXIF rotation to the pixels, so the stored size matches what browsers show.
+python3 - <<'PY'
+import glob
+from PIL import Image, ImageOps
+for f in glob.glob("assets/media/*/*.jpg"):
+    im = Image.open(f)
+    if im.getexif().get(0x0112, 1) != 1:
+        ImageOps.exif_transpose(im).save(f, quality=82)
+PY

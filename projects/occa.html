@@ -36,7 +36,7 @@
     <nav aria-label="Projects">
       <h2>Projects</h2>
       <ol>
-        <li><a href="../projects/occa.html" aria-current="page">OCCA<span>Jun–Nov 2026</span></a></li>
+        <li><a href="../projects/occa.html" aria-current="page">OCCA<span>Jun–Nov 2026</span></a><ol class="toc" aria-label="Sections of this page"><li><a href="#abstract">Abstract</a></li><li><a href="#why-i-built-it">Why I built it</a></li><li><a href="#demo">Demo</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#control-algorithm">Control algorithm</a></li><li><a href="#challenges">Challenges</a></li><li><a href="#testing">Testing</a></li><li><a href="#results">Results</a></li><li><a href="#versions-1-and-2">Versions 1 and 2</a></li><li><a href="#iris-national-fair">IRIS National Fair</a></li><li><a href="#what-i-learned">What I learned</a></li><li><a href="#documents">Documents</a></li></ol></li>
         <li><a href="../projects/helping-hand.html">Helping Hand<span>Jun 2025–Jun 2026</span></a></li>
         <li><a href="../projects/lightning-spear.html">Lightning Spear<span>May–Jul 2026</span></a></li>
         <li><a href="../projects/mech-suit.html">Mech Suit<span>Jul 2025–present</span></a></li>
@@ -47,14 +47,11 @@
   </aside>
 
   <main id="main">
-    <header class="p-head">
+    <header class="p-head" id="top">
       <p class="pos">Project 1 of 5</p>
       <h1>OCCA: occupancy-controlled cooling</h1>
       <p>An offline device that counts the people in a room and sets an ordinary air conditioner to match. It switches the AC off when the room is empty, lowers the set temperature as more people arrive, and switches to dry mode when the air gets humid. It talks to the AC by infrared, the way the AC's own remote does, so nothing on the AC has to be rewired or replaced.</p>
     </header>
-
-    <figure class="hero"><video src="../assets/media/occa/iris-presentation.mp4" poster="../assets/media/occa/iris-presentation.jpg" playsinline controls preload="auto" aria-label="OCCA project video made for IRIS National Fair"></video></figure>
-    <p class="cap">The video I made for IRIS National Fair 2026–27.</p>
 
     <dl class="facts">
       <div><dt>Dates</dt><dd>June–November 2026</dd></div>
@@ -63,24 +60,55 @@
       <div><dt>Recognition</dt><dd>Silver medal, IRIS National Fair 2026–27</dd></div>
     </dl>
 
-    <section class="sec">
+    <nav class="jump" aria-label="Jump to a section"><span>Jump to</span><a href="#abstract">Abstract</a><a href="#why-i-built-it">Why I built it</a><a href="#demo">Demo</a><a href="#how-it-works">How it works</a><a href="#control-algorithm">Control algorithm</a><a href="#challenges">Challenges</a><a href="#testing">Testing</a><a href="#results">Results</a><a href="#versions-1-and-2">Versions 1 and 2</a><a href="#iris-national-fair">IRIS National Fair</a><a href="#what-i-learned">What I learned</a><a href="#documents">Documents</a></nav>
+
+    <figure class="hero"><video src="../assets/media/occa/iris-presentation.mp4" poster="../assets/media/occa/iris-presentation.jpg" playsinline controls preload="auto" aria-label="OCCA project video made for IRIS National Fair"></video></figure>
+    <p class="cap">The video I made for IRIS National Fair 2026–27.</p>
+
+    <section class="sec" id="abstract">
+      <h2>Abstract</h2>
+      <div class="body">
+<div class="abstract">
+<p>Summers are getting hotter and the number of air conditioners in India is expected to rise sharply, yet most room ACs run at one fixed setting whether the room is full or empty. OCCA is a ₹3,514 offline retrofit device that makes an ordinary AC respond to the people in the room. A wide-angle camera on a Raspberry Pi Zero 2 W counts heads on the device itself, so no images are stored or sent, and a DHT11 sensor measures humidity. The Pi controls the AC by infrared, the same way its own remote does, so nothing on the AC is rewired or replaced.</p>
+<p>The AC switches off once the room has been empty for 3 minutes. As more people arrive, the set temperature drops in steps from a comfort base taken from the India Model for Adaptive Comfort, and the AC switches to dry mode when the air stays humid.</p>
+<p>I tested two versions at Blue Star on an inverter split AC with a calibrated energy meter. Version 1 cut the AC's energy use from 4.78 kWh to 3.04 kWh over 4 hours with the same pattern of people in the room, a 36.4% saving. Version 2 used 1.67 kWh over 4.5 hours against an estimated 2.24 kWh without it, a 25.6% saving, and cost 39% less to build. The device itself uses less than 1% of the energy the AC does and pays back its cost in about 360 days.</p>
+</div>
+<p class="src">Based on the abstract of my project report and the pitch I gave at IRIS National Fair.</p></div>
+    </section>
+    <section class="sec" id="why-i-built-it">
       <h2>Why I built it</h2>
-      <div>
+      <div class="body">
 <p>At a family gathering the living room kept filling up and then emptying out, and the AC stayed on the same setting all evening. It was stuffy when the room was packed and still running after everyone had left.</p>
 <p>Summers are getting hotter and more ACs are being bought every year. I talked to engineers at Blue Star, the AC maker, and they told me cooling based on how many people are in the room was one way to cut the energy ACs use. I built OCCA to test that.</p></div>
     </section>
-    <section class="sec full">
+    <section class="sec" id="demo">
       <h2>Demo</h2>
-      <div>
+      <div class="body">
 <div class="gallery">
-<figure class="wide"><video src="../assets/media/occa/demo.mp4" poster="../assets/media/occa/demo.jpg" controls playsinline preload="none" aria-label="Demo shown at IRIS National Fair: the AC turns on when someone is detected and switches off after the room has been empty."></video><figcaption>Demo shown at IRIS National Fair: the AC turns on when someone is detected and switches off after the room has been empty.</figcaption></figure>
+<div class="jrow" style="--sum:1.7778">
+<figure style="--ar:1.7778"><video src="../assets/media/occa/demo.mp4" poster="../assets/media/occa/demo.jpg" controls playsinline preload="none" aria-label="Demo shown at IRIS National Fair: the AC turns on when someone is detected and switches off after the room has been empty."></video><figcaption>Demo shown at IRIS National Fair: the AC turns on when someone is detected and switches off after the room has been empty.</figcaption></figure>
+</div>
 </div></div>
     </section>
-    <section class="sec">
+    <section class="sec" id="how-it-works">
       <h2>How it works</h2>
-      <div>
+      <div class="body">
 <p>A wide-angle camera on a Raspberry Pi Zero 2 W counts the faces in the room. The detection runs on the Pi itself, so no images are stored or sent anywhere and no internet is needed. A DHT11 sensor measures humidity.</p>
-<p>The Pi then sends the AC one complete infrared command, built from the manufacturer's protocol with its checksum. A transistor drives the two IR LEDs so the signal reaches the AC from across the room. The device uses less than 1% of the energy the AC does.</p>
+<p>The Pi decides what the AC should be doing (next section) and sends it one complete infrared command, built from the manufacturer's protocol with its checksum. A BC547 transistor drives two IR LEDs in series so the signal reaches the AC from across the room. The device uses less than 1% of the energy the AC does.</p></div>
+    </section>
+    <section class="sec" id="control-algorithm">
+      <h2>Control algorithm</h2>
+      <div class="body">
+<p>The Pi runs these steps in a continuous loop. Each rule only acts once its condition has held for a set time, because real sensor readings jump around.</p>
+<div class="two">
+<ol class="steps">
+  <li><b>Count the people.</b> The Pi runs face detection on each camera frame. It holds the highest count from the last 30 seconds, so someone who looks down at their phone doesn't drop out of the count.</li>
+  <li><b>Check for an empty room.</b> If the count has been 0 for 3 minutes, OCCA switches the AC off. The delay means it doesn't switch off when someone just steps out.</li>
+  <li><b>Work out the base temperature.</b> The base comes from the India Model for Adaptive Comfort (Manu et al., 2016): <span class="formula">T<sub>base</sub> = 0.28 × T<sub>out</sub> + 17.87</span>, where T<sub>out</sub> is the mean outdoor temperature for the current month, kept within 13–38.5 °C, the range the model was built on. People in India get used to the season, so a slightly warmer setting stays comfortable in hot months and saves energy.</li>
+  <li><b>Lower it as more people arrive.</b> More people means more body heat, so the set temperature drops in steps (see the table). Automatic settings always stay between 18 °C and 28 °C.</li>
+  <li><b>Check the humidity.</b> If humidity has been at or above 65% for 10 minutes, the AC switches to dry mode to take moisture out of the air.</li>
+  <li><b>Send one complete command.</b> If the new setting is different and at least 2 minutes have passed since the last change, OCCA builds a full infrared packet and sends it. The 2-minute gap stops the AC beeping every few seconds.</li>
+</ol>
 <table class="rules">
   <thead><tr><th>People in the room</th><th>What OCCA does</th></tr></thead>
   <tbody>
@@ -92,11 +120,42 @@
     <tr><td>Humidity ≥ 65% for 10 min</td><td>Switches to dry mode</td></tr>
   </tbody>
 </table>
-<p class="src">The base temperature comes from the India Model for Adaptive Comfort for the current month, because people in India get used to the season and a slightly warmer setting stays comfortable in hot months.</p></div>
+</div>
+<div class="two even">
+<div>
+<h3>The rule in code</h3>
+<p>The temperature rule from the Version 1 firmware (C++ on the ESP32). Version 2 uses the same rule.</p>
+<pre class="code"><code>uint8_t occupancyTargetTemperature(uint8_t people) {
+    int16_t target = adaptiveBaseTemperature(); // IMAC base
+    if (people >= 6)      target -= 3;
+    else if (people >= 4) target -= 2;
+    else if (people >= 2) target -= 1;
+    if (target < 18) target = 18; // safe limits
+    if (target > 28) target = 28;
+    return target;
+}</code></pre>
+</div>
+<div>
+<h3>The infrared packet</h3>
+<p>The AC's protocol carries its whole state (power, mode, fan and temperature) in every packet, so sending a temperature change and then a separate fan change could undo the first. OCCA always sends one complete packet per decision. Each packet is 10 bytes, sent most significant bit first on a 38 kHz carrier. A 0 is a 1.03 ms pulse and a 0.544 ms gap; a 1 is a 1.03 ms pulse and a 2.56 ms gap.</p>
+<table class="rules">
+  <thead><tr><th>Byte</th><th>What it holds</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Start frame, 0x33</td></tr>
+    <tr><td>2</td><td>Fan speed and mode</td></tr>
+    <tr><td>3</td><td>Power, sleep, turbo, swing</td></tr>
+    <tr><td>4</td><td>Temperature, 16–30 °C</td></tr>
+    <tr><td>5–9</td><td>Clock and timer</td></tr>
+    <tr><td>10</td><td>Checksum: NOT(B1 + … + B9)</td></tr>
+  </tbody>
+</table>
+</div>
+</div>
+<p class="src">Version 1 also had a CO₂ sensor. At 1,500 ppm or more for 2 minutes it switched the AC to fan mode, and back to cooling once CO₂ stayed below 1,200 ppm for 5 minutes. Version 2 replaced the CO₂ sensor with the much cheaper DHT11, so that rule was dropped.</p></div>
     </section>
-    <section class="sec full">
+    <section class="sec" id="challenges">
       <h2>Challenges</h2>
-      <div>
+      <div class="body">
 <dl class="learn">
   <dt>Counting, not just presence</dt><dd>My first prototype used a radar presence sensor. It could tell someone was in the room but not how many, and the temperature rule needs a count. I switched to a camera.</dd>
   <dt>People "disappearing"</dt><dd>The camera only counts faces turned towards it, so someone looking down at their phone dropped out of the count and the AC clicked off and on. The controller now holds the highest count for 30 seconds and waits for the room to stay empty before switching off.</dd>
@@ -106,19 +165,23 @@
   <dt>Cost</dt><dd>Version 1 cost ₹5,753, mostly because of the CO₂ sensor. Swapping it for a DHT11 humidity sensor brought Version 2 down to ₹3,514.</dd>
 </dl></div>
     </section>
-    <section class="sec full">
+    <section class="sec" id="testing">
       <h2>Testing</h2>
-      <div>
+      <div class="body">
 <p>I tested both versions at Blue Star, on an inverter split AC in a closed room. A Masibus energy meter, with a current transformer clamped around the AC's supply wire, measured how much energy the AC used.</p>
 <p>In the Version 1 test, OCCA controlled the AC for four hours while I changed the number of people in the room, including a full hour with nobody there. Then the AC ran for four hours at a fixed 23 °C with the same pattern of people, the way a normal user would run it. Every 15 minutes I wrote down the number of people, the set temperature, the AC's state and the meter reading. For Version 2, OCCA ran the AC for 4.5 hours with a similar pattern of people, and I checked the head count against the room on a live camera view in a phone browser.</p>
 <div class="gallery">
-<figure><button class="zoom" type="button" aria-label="Enlarge photo: Live camera view during the Version 2 test: two people counted, AC cooling at 24 °C"><img src="../assets/media/occa/detect-two.jpg" alt="Live camera view during the Version 2 test: two people counted, AC cooling at 24 °C" loading="lazy"></button><figcaption>Live camera view during the Version 2 test: two people counted, AC cooling at 24 °C</figcaption></figure>
-<figure><button class="zoom" type="button" aria-label="Enlarge photo: Three people counted, including two looking down at their phones"><img src="../assets/media/occa/detect-three.jpg" alt="Three people counted, including two looking down at their phones" loading="lazy"></button><figcaption>Three people counted, including two looking down at their phones</figcaption></figure>
+<div class="jrow" style="--sum:1.8262">
+<figure style="--ar:0.9831"><button class="zoom" type="button" aria-label="Enlarge photo: Live camera view during the Version 2 test: two people counted, AC cooling at 24 °C"><img src="../assets/media/occa/detect-two.jpg" alt="Live camera view during the Version 2 test: two people counted, AC cooling at 24 °C" loading="lazy"></button><figcaption>Live camera view during the Version 2 test: two people counted, AC cooling at 24 °C</figcaption></figure>
+<figure style="--ar:0.8431"><button class="zoom" type="button" aria-label="Enlarge photo: Three people counted, including two looking down at their phones"><img src="../assets/media/occa/detect-three.jpg" alt="Three people counted, including two looking down at their phones" loading="lazy"></button><figcaption>Three people counted, including two looking down at their phones</figcaption></figure>
+</div>
 </div></div>
     </section>
-    <section class="sec">
+    <section class="sec" id="results">
       <h2>Results</h2>
-      <div>
+      <div class="body">
+<div class="split">
+<div>
 <table>
   <thead><tr><th>Test</th><th>Without OCCA</th><th>With OCCA</th><th>Saved</th></tr></thead>
   <tbody>
@@ -126,27 +189,34 @@
     <tr><td>Version 2, 20 Nov 2026, 4.5 h</td><td>2.24 kWh*</td><td>1.67 kWh</td><td class="big">25.6%</td></tr>
   </tbody>
 </table>
-<p class="src">Blue Star's R&amp;D team validated the results (letter below). At these savings the device pays back its cost in about 360 days. *Only a 30-minute run without the device was possible for Version 2, so its baseline is estimated and the two savings can't be compared directly.</p></div>
-    </section>
-    <section class="sec full">
-      <h2>Build</h2>
-      <div><div class="gallery">
-<figure class="tall"><button class="zoom" type="button" aria-label="Enlarge photo: Version 2 on the wall. The display shows the head count, temperature, humidity and the setting sent to the AC."><img src="../assets/media/occa/device-v2.jpg" alt="Version 2 on the wall. The display shows the head count, temperature, humidity and the setting sent to the AC." loading="lazy"></button><figcaption>Version 2 on the wall. The display shows the head count, temperature, humidity and the setting sent to the AC.</figcaption></figure>
-<figure class="tall"><button class="zoom" type="button" aria-label="Enlarge photo: Version 1, next to the AC remote it replaces"><img src="../assets/media/occa/device-v1.jpg" alt="Version 1, next to the AC remote it replaces" loading="lazy"></button><figcaption>Version 1, next to the AC remote it replaces</figcaption></figure>
-<figure class="wide contain"><button class="zoom" type="button" aria-label="Enlarge photo: Version 2 enclosure, modelled in Onshape"><img src="../assets/media/occa/cad-v2.jpg" alt="Version 2 enclosure, modelled in Onshape" loading="lazy"></button><figcaption>Version 2 enclosure, modelled in Onshape</figcaption></figure>
+<p class="src">Blue Star's R&amp;D team validated the results in the letter shown here. At these savings the device pays back its cost in about 360 days. *Only a 30-minute run without the device was possible for Version 2, so its baseline is estimated and the two savings can't be compared directly.</p>
+</div>
+<figure class="letter"><button class="zoom" type="button" aria-label="Enlarge the Blue Star validation letter"><img src="../assets/media/occa/blue-star-letter.jpg" alt="Validation letter from Blue Star's R&amp;D team" loading="lazy"></button><figcaption>Blue Star's validation letter. Click to enlarge.</figcaption></figure>
 </div></div>
     </section>
-    <section class="sec full">
+    <section class="sec" id="versions-1-and-2">
+      <h2>Versions 1 and 2</h2>
+      <div class="body"><div class="gallery">
+<div class="jrow" style="--sum:2.9030">
+<figure style="--ar:0.7500"><button class="zoom" type="button" aria-label="Enlarge photo: Version 2 on the wall. The display shows the head count, temperature, humidity and the setting sent to the AC."><img src="../assets/media/occa/device-v2.jpg" alt="Version 2 on the wall. The display shows the head count, temperature, humidity and the setting sent to the AC." loading="lazy"></button><figcaption>Version 2 on the wall. The display shows the head count, temperature, humidity and the setting sent to the AC.</figcaption></figure>
+<figure style="--ar:0.8350"><button class="zoom" type="button" aria-label="Enlarge photo: Version 1, next to the AC remote it replaces"><img src="../assets/media/occa/device-v1.jpg" alt="Version 1, next to the AC remote it replaces" loading="lazy"></button><figcaption>Version 1, next to the AC remote it replaces</figcaption></figure>
+<figure style="--ar:1.3180"><button class="zoom" type="button" aria-label="Enlarge photo: Version 2 enclosure, modelled in Onshape"><img src="../assets/media/occa/cad-v2.jpg" alt="Version 2 enclosure, modelled in Onshape" loading="lazy"></button><figcaption>Version 2 enclosure, modelled in Onshape</figcaption></figure>
+</div>
+</div></div>
+    </section>
+    <section class="sec" id="iris-national-fair">
       <h2>IRIS National Fair</h2>
-      <div><div class="gallery">
-<figure class="tall"><button class="zoom" type="button" aria-label="Enlarge photo: With the silver medal"><img src="../assets/media/occa/iris-medal.jpg" alt="With the silver medal" loading="lazy"></button><figcaption>With the silver medal</figcaption></figure>
-<figure class="tall"><button class="zoom" type="button" aria-label="Enlarge photo: My booth"><img src="../assets/media/occa/iris-booth.jpg" alt="My booth" loading="lazy"></button><figcaption>My booth</figcaption></figure>
-<figure class="wide"><button class="zoom" type="button" aria-label="Enlarge photo: Silver medal winners at IRIS National Fair 2026–27"><img src="../assets/media/occa/iris-medalists.jpg" alt="Silver medal winners at IRIS National Fair 2026–27" loading="lazy"></button><figcaption>Silver medal winners at IRIS National Fair 2026–27</figcaption></figure>
+      <div class="body"><div class="gallery">
+<div class="jrow" style="--sum:2.8333">
+<figure style="--ar:0.7500"><button class="zoom" type="button" aria-label="Enlarge photo: With the silver medal"><img src="../assets/media/occa/iris-medal.jpg" alt="With the silver medal" loading="lazy"></button><figcaption>With the silver medal</figcaption></figure>
+<figure style="--ar:0.7500"><button class="zoom" type="button" aria-label="Enlarge photo: My booth"><img src="../assets/media/occa/iris-booth.jpg" alt="My booth" loading="lazy"></button><figcaption>My booth</figcaption></figure>
+<figure style="--ar:1.3333"><button class="zoom" type="button" aria-label="Enlarge photo: Silver medal winners at IRIS National Fair 2026–27"><img src="../assets/media/occa/iris-medalists.jpg" alt="Silver medal winners at IRIS National Fair 2026–27" loading="lazy"></button><figcaption>Silver medal winners at IRIS National Fair 2026–27</figcaption></figure>
+</div>
 </div></div>
     </section>
-    <section class="sec full">
+    <section class="sec" id="what-i-learned">
       <h2>What I learned</h2>
-      <div>
+      <div class="body">
 <dl class="learn">
   <dt>Embedded programming</dt><dd>Programming the ESP32 in the Arduino IDE: several I²C devices on one bus, non-blocking code with timers, FreeRTOS tasks and a small web dashboard.</dd>
   <dt>Infrared protocols</dt><dd>Decoding the remote's signals bit by bit against the protocol sheet, including the carrier, timing and checksum, and building correct packets from the specification.</dd>
@@ -155,17 +225,22 @@
   <dt>Testing</dt><dd>Planning a controlled comparison with a calibrated energy meter, recording readings every 15 minutes and working out the savings.</dd>
 </dl></div>
     </section>
-    <section class="sec full">
+    <section class="sec" id="documents">
       <h2>Documents</h2>
-      <div><div class="pdf short">
-  <header><b>Blue Star validation letter</b><span>PDF, 1 page. <a href="../assets/docs/occa/Blue-Star-validation-letter.pdf" target="_blank" rel="noopener">Open the PDF</a></span></header>
-  <div class="pages" tabindex="0" role="region" aria-label="Blue Star validation letter, scrollable">
+      <div class="body"><div class="doc">
+  <div class="doc-head"><b>Blue Star validation letter</b><span>PDF, 1 page</span><a href="../assets/docs/occa/Blue-Star-validation-letter.pdf" target="_blank" rel="noopener">Open the PDF</a></div>
+  <details>
+    <summary>Read it here</summary>
+    <div class="pages" tabindex="0" role="region" aria-label="Blue Star validation letter, scrollable">
 <img src="../assets/docs/occa/Blue-Star-validation-letter-pages/p-1.jpg" alt="Blue Star validation letter, page 1" loading="lazy">
-  </div>
+    </div>
+  </details>
 </div>
-<div class="pdf">
-  <header><b>Project report</b><span>PDF, 33 pages. <a href="../assets/docs/occa/OCCA-report.pdf" target="_blank" rel="noopener">Open the PDF</a></span></header>
-  <div class="pages" tabindex="0" role="region" aria-label="Project report, scrollable">
+<div class="doc">
+  <div class="doc-head"><b>Project report</b><span>PDF, 33 pages</span><a href="../assets/docs/occa/OCCA-report.pdf" target="_blank" rel="noopener">Open the PDF</a></div>
+  <details>
+    <summary>Read it here</summary>
+    <div class="pages" tabindex="0" role="region" aria-label="Project report, scrollable">
 <img src="../assets/docs/occa/OCCA-report-pages/p-01.jpg" alt="Project report, page 1" loading="lazy">
 <img src="../assets/docs/occa/OCCA-report-pages/p-02.jpg" alt="Project report, page 2" loading="lazy">
 <img src="../assets/docs/occa/OCCA-report-pages/p-03.jpg" alt="Project report, page 3" loading="lazy">
@@ -199,7 +274,8 @@
 <img src="../assets/docs/occa/OCCA-report-pages/p-31.jpg" alt="Project report, page 31" loading="lazy">
 <img src="../assets/docs/occa/OCCA-report-pages/p-32.jpg" alt="Project report, page 32" loading="lazy">
 <img src="../assets/docs/occa/OCCA-report-pages/p-33.jpg" alt="Project report, page 33" loading="lazy">
-  </div>
+    </div>
+  </details>
 </div></div>
     </section>
 

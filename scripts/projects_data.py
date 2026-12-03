@@ -34,6 +34,13 @@ PROJECTS = [
             ("Recognition", "Silver medal, IRIS National Fair 2026–27"),
         ],
         "sections": [
+            ("Abstract", """
+<div class="abstract">
+<p>Summers are getting hotter and the number of air conditioners in India is expected to rise sharply, yet most room ACs run at one fixed setting whether the room is full or empty. OCCA is a ₹3,514 offline retrofit device that makes an ordinary AC respond to the people in the room. A wide-angle camera on a Raspberry Pi Zero 2 W counts heads on the device itself, so no images are stored or sent, and a DHT11 sensor measures humidity. The Pi controls the AC by infrared, the same way its own remote does, so nothing on the AC is rewired or replaced.</p>
+<p>The AC switches off once the room has been empty for 3 minutes. As more people arrive, the set temperature drops in steps from a comfort base taken from the India Model for Adaptive Comfort, and the AC switches to dry mode when the air stays humid.</p>
+<p>I tested two versions at Blue Star on an inverter split AC with a calibrated energy meter. Version 1 cut the AC's energy use from 4.78 kWh to 3.04 kWh over 4 hours with the same pattern of people in the room, a 36.4% saving. Version 2 used 1.67 kWh over 4.5 hours against an estimated 2.24 kWh without it, a 25.6% saving, and cost 39% less to build. The device itself uses less than 1% of the energy the AC does and pays back its cost in about 360 days.</p>
+</div>
+<p class="src">Based on the abstract of my project report and the pitch I gave at IRIS National Fair.</p>"""),
             ("Why I built it", """
 <p>At a family gathering the living room kept filling up and then emptying out, and the AC stayed on the same setting all evening. It was stuffy when the room was packed and still running after everyone had left.</p>
 <p>Summers are getting hotter and more ACs are being bought every year. I talked to engineers at Blue Star, the AC maker, and they told me cooling based on how many people are in the room was one way to cut the energy ACs use. I built OCCA to test that.</p>"""),
@@ -41,7 +48,18 @@ PROJECTS = [
 GALLERY:demo"""),
             ("How it works", """
 <p>A wide-angle camera on a Raspberry Pi Zero 2 W counts the faces in the room. The detection runs on the Pi itself, so no images are stored or sent anywhere and no internet is needed. A DHT11 sensor measures humidity.</p>
-<p>The Pi then sends the AC one complete infrared command, built from the manufacturer's protocol with its checksum. A transistor drives the two IR LEDs so the signal reaches the AC from across the room. The device uses less than 1% of the energy the AC does.</p>
+<p>The Pi decides what the AC should be doing (next section) and sends it one complete infrared command, built from the manufacturer's protocol with its checksum. A BC547 transistor drives two IR LEDs in series so the signal reaches the AC from across the room. The device uses less than 1% of the energy the AC does.</p>"""),
+            ("Control algorithm", """
+<p>The Pi runs these steps in a continuous loop. Each rule only acts once its condition has held for a set time, because real sensor readings jump around.</p>
+<div class="two">
+<ol class="steps">
+  <li><b>Count the people.</b> The Pi runs face detection on each camera frame. It holds the highest count from the last 30 seconds, so someone who looks down at their phone doesn't drop out of the count.</li>
+  <li><b>Check for an empty room.</b> If the count has been 0 for 3 minutes, OCCA switches the AC off. The delay means it doesn't switch off when someone just steps out.</li>
+  <li><b>Work out the base temperature.</b> The base comes from the India Model for Adaptive Comfort (Manu et al., 2016): <span class="formula">T<sub>base</sub> = 0.28 × T<sub>out</sub> + 17.87</span>, where T<sub>out</sub> is the mean outdoor temperature for the current month, kept within 13–38.5 °C, the range the model was built on. People in India get used to the season, so a slightly warmer setting stays comfortable in hot months and saves energy.</li>
+  <li><b>Lower it as more people arrive.</b> More people means more body heat, so the set temperature drops in steps (see the table). Automatic settings always stay between 18 °C and 28 °C.</li>
+  <li><b>Check the humidity.</b> If humidity has been at or above 65% for 10 minutes, the AC switches to dry mode to take moisture out of the air.</li>
+  <li><b>Send one complete command.</b> If the new setting is different and at least 2 minutes have passed since the last change, OCCA builds a full infrared packet and sends it. The 2-minute gap stops the AC beeping every few seconds.</li>
+</ol>
 <table class="rules">
   <thead><tr><th>People in the room</th><th>What OCCA does</th></tr></thead>
   <tbody>
@@ -53,7 +71,38 @@ GALLERY:demo"""),
     <tr><td>Humidity ≥ 65% for 10 min</td><td>Switches to dry mode</td></tr>
   </tbody>
 </table>
-<p class="src">The base temperature comes from the India Model for Adaptive Comfort for the current month, because people in India get used to the season and a slightly warmer setting stays comfortable in hot months.</p>"""),
+</div>
+<div class="two even">
+<div>
+<h3>The rule in code</h3>
+<p>The temperature rule from the Version 1 firmware (C++ on the ESP32). Version 2 uses the same rule.</p>
+<pre class="code"><code>uint8_t occupancyTargetTemperature(uint8_t people) {
+    int16_t target = adaptiveBaseTemperature(); // IMAC base
+    if (people >= 6)      target -= 3;
+    else if (people >= 4) target -= 2;
+    else if (people >= 2) target -= 1;
+    if (target < 18) target = 18; // safe limits
+    if (target > 28) target = 28;
+    return target;
+}</code></pre>
+</div>
+<div>
+<h3>The infrared packet</h3>
+<p>The AC's protocol carries its whole state (power, mode, fan and temperature) in every packet, so sending a temperature change and then a separate fan change could undo the first. OCCA always sends one complete packet per decision. Each packet is 10 bytes, sent most significant bit first on a 38 kHz carrier. A 0 is a 1.03 ms pulse and a 0.544 ms gap; a 1 is a 1.03 ms pulse and a 2.56 ms gap.</p>
+<table class="rules">
+  <thead><tr><th>Byte</th><th>What it holds</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Start frame, 0x33</td></tr>
+    <tr><td>2</td><td>Fan speed and mode</td></tr>
+    <tr><td>3</td><td>Power, sleep, turbo, swing</td></tr>
+    <tr><td>4</td><td>Temperature, 16–30 °C</td></tr>
+    <tr><td>5–9</td><td>Clock and timer</td></tr>
+    <tr><td>10</td><td>Checksum: NOT(B1 + … + B9)</td></tr>
+  </tbody>
+</table>
+</div>
+</div>
+<p class="src">Version 1 also had a CO₂ sensor. At 1,500 ppm or more for 2 minutes it switched the AC to fan mode, and back to cooling once CO₂ stayed below 1,200 ppm for 5 minutes. Version 2 replaced the CO₂ sensor with the much cheaper DHT11, so that rule was dropped.</p>"""),
             ("Challenges", """
 <dl class="learn">
   <dt>Counting, not just presence</dt><dd>My first prototype used a radar presence sensor. It could tell someone was in the room but not how many, and the temperature rule needs a count. I switched to a camera.</dd>
@@ -68,6 +117,8 @@ GALLERY:demo"""),
 <p>In the Version 1 test, OCCA controlled the AC for four hours while I changed the number of people in the room, including a full hour with nobody there. Then the AC ran for four hours at a fixed 23 °C with the same pattern of people, the way a normal user would run it. Every 15 minutes I wrote down the number of people, the set temperature, the AC's state and the meter reading. For Version 2, OCCA ran the AC for 4.5 hours with a similar pattern of people, and I checked the head count against the room on a live camera view in a phone browser.</p>
 GALLERY:testing"""),
             ("Results", """
+<div class="split">
+<div>
 <table>
   <thead><tr><th>Test</th><th>Without OCCA</th><th>With OCCA</th><th>Saved</th></tr></thead>
   <tbody>
@@ -75,8 +126,11 @@ GALLERY:testing"""),
     <tr><td>Version 2, 20 Nov 2026, 4.5 h</td><td>2.24 kWh*</td><td>1.67 kWh</td><td class="big">25.6%</td></tr>
   </tbody>
 </table>
-<p class="src">Blue Star's R&amp;D team validated the results (letter below). At these savings the device pays back its cost in about 360 days. *Only a 30-minute run without the device was possible for Version 2, so its baseline is estimated and the two savings can't be compared directly.</p>"""),
-            ("Build", "GALLERY"),
+<p class="src">Blue Star's R&amp;D team validated the results in the letter shown here. At these savings the device pays back its cost in about 360 days. *Only a 30-minute run without the device was possible for Version 2, so its baseline is estimated and the two savings can't be compared directly.</p>
+</div>
+<figure class="letter"><button class="zoom" type="button" aria-label="Enlarge the Blue Star validation letter"><img src="../assets/media/occa/blue-star-letter.jpg" alt="Validation letter from Blue Star's R&amp;D team" loading="lazy"></button><figcaption>Blue Star's validation letter. Click to enlarge.</figcaption></figure>
+</div>"""),
+            ("Versions 1 and 2", "GALLERY"),
             ("IRIS National Fair", "GALLERY:iris"),
             ("What I learned", """
 <dl class="learn">
@@ -120,24 +174,22 @@ GALLERY:testing"""),
         "thumb_alt": "The Helping Hand arm laid flat, with its gripper, aluminium links and the electronics on the mounting plate",
         "thumb_pos": "center 50%",
         "one_line": "A voice-controlled robotic arm, worn on the back, for people with essential tremor or Parkinson's disease.",
-        "home_facts": [("Dates", "Jun 2025–Jun 2026"), ("Result", "Lifts 0.5 kg, voice to motion in under 2 s")],
+        "home_facts": [("Dates", "Jun 2025–Jun 2026"), ("Result", "Lifts 0.5 kg, voice to motion in under 2 s"), ("Recognition", "Silver medal, INSEF")],
         "summary": (
             "A robotic arm worn on a backpack frame, for people with essential tremor or Parkinson's disease. "
             "The user says what they want, the arm finds the object and picks it up, so nobody has to hold a "
-            "joystick with shaking hands."
+            "joystick with shaking hands. It won a silver medal at INSEF."
         ),
-        "hero": {"src": "helping-hand/voice-demo.mp4", "poster": "helping-hand/voice-demo.jpg",
-                 "label": "Helping Hand responding to a voice command",
-                 "caption": "Voice control test with the arm mounted on a table (sped up)."},
+        "hero": {"src": "helping-hand/iris-presentation.mp4", "poster": "helping-hand/iris-presentation.jpg",
+                 "label": "Helping Hand project video made for IRIS National Fair",
+                 "caption": "The video I made for IRIS National Fair, showing Version 2."},
         "facts": [
             ("Dates", "June 2025–June 2026"),
-            ("Time spent", "72 hours"),
             ("Built with", "ESP32, Raspberry Pi 5, iPhone LiDAR, 3 mm aluminium, 80 kg·cm servos"),
             ("Performance", "0.5 kg payload, about 1.5 hours per charge"),
+            ("Recognition", "Silver medal, INSEF"),
         ],
         "sections": [
-            ("Why I built it", """
-<p>My great-uncle has had essential tremor for 34 years. I watched him spill water and drop his phone, and the medication that calms the tremor leaves him dizzy and tired. The portable robotic arm I found in my research is controlled with a joystick, which is exactly what someone with a tremor can't use.</p>"""),
             ("Abstract", """
 <div class="abstract">
 <p>Helping Hand is a portable, voice-controlled robotic arm that helps people with essential tremor and Parkinson's disease do everyday upper-limb tasks on their own, without relying on medication. Tremors make drinking, eating and picking things up difficult, unsafe and often embarrassing. Current options (beta blockers and anticonvulsants, weighted utensils, tremor-cancelling gloves and surgery) have significant side effects, cost too much, or help with only a few activities.</p>
@@ -145,9 +197,11 @@ GALLERY:testing"""),
 <p>I tested the arm on a table mount first for safety, then tested manual control while wearing it. It lifts 0.5 kg, runs for about 1.3–1.5 hours under heavy use, keeps a structural safety factor above 3, and usually moves within 2 seconds of a voice command.</p>
 </div>
 <p class="src">Adapted from the abstract of my research report (below).</p>"""),
+            ("Why I built it", """
+<p>My great-uncle has had essential tremor for 34 years. I watched him spill water and drop his phone, and the medication that calms the tremor leaves him dizzy and tired. The portable robotic arm I found in my research is controlled with a joystick, which is exactly what someone with a tremor can't use.</p>"""),
+            ("Demos", "GALLERY:demos"),
             ("How it works", """
 <p>Speech recognition (Vosk) on a Raspberry Pi 5 picks the object out of the command. An iPhone running YOLOv8 finds the object and its LiDAR measures where it is. A Python inverse-kinematics solver turns that position into joint angles and sends them over Wi-Fi to the ESP32 that drives the servos.</p>"""),
-            ("Demos", "GALLERY:demos"),
             ("Results", """
 <table>
   <thead><tr><th>Target</th><th>Result</th></tr></thead>
@@ -166,8 +220,10 @@ GALLERY:testing"""),
   <dt>Arm moving the wrong way</dt><dd>The phone measured the right coordinates but the arm moved the opposite way. Some servos were mounted the other way round from what the IK solver assumed. I fixed it in firmware by sending 180° − θ to those motors.</dd>
   <dt>Voice control</dt><dd>A microphone on the ESP32 didn't have enough computing power. Spoken step-by-step instructions like "motor 1, up" worked but were too tiring to use. The final version runs speech recognition on a Raspberry Pi and takes commands like "Target bottle".</dd>
 </dl>"""),
-            ("Build", "GALLERY"),
-            ("Walkthroughs", "GALLERY:walk"),
+            ("The arm", "GALLERY"),
+            ("Version 1", """
+<p>Before the wearable version, I built the arm on a table mount to test voice control safely.</p>
+GALLERY:walk"""),
             ("Next steps", """
 <dl class="learn">
   <dt>More commands</dt><dd>Commands like "Bring me the banana" or "Place it on the table", which need the arm to understand intent and plan several moves.</dd>
@@ -186,6 +242,7 @@ GALLERY:testing"""),
             ("Documents", "DOCS"),
         ],
         "gallery_demos": [
+            ("video", "helping-hand/voice-demo.mp4", "Voice control test with the arm mounted on a table (sped up)", ""),
             ("video", "helping-hand/cork-demo.mp4", "Worn on the back, picking up a cork (manual control)", "tall"),
             ("video", "helping-hand/ball-demo.mp4", "Picking up a ball from a table (manual control)", "tall"),
         ],
@@ -196,7 +253,6 @@ GALLERY:testing"""),
             ("img", "helping-hand/with-arm.jpg", "Wearing the arm on its backpack frame", "tall"),
         ],
         "gallery_walk": [
-            ("video", "helping-hand/iris-presentation.mp4", "Version 2, the video I made for IRIS National Fair", "wide"),
             ("video", "helping-hand/v1-explanation.mp4", "Version 1, table-mounted: explaining voice control", "wide"),
         ],
         "docs": [
@@ -228,7 +284,7 @@ GALLERY:testing"""),
         "sections": [
             ("How it works", """
 <p>The battery and power switch sit at the bottom of the shaft. The ZVS driver turns the battery's DC into a high-frequency current for the flyback transformer, and the transformer's high-voltage output goes to the two electrodes at the top, where the arc forms.</p>"""),
-            ("Build", "GALLERY"),
+            ("Walkthrough", "GALLERY"),
             ("What I learned", """
 <p>I built the spear to learn high-voltage electronics. I learnt how a ZVS driver and a flyback transformer work together to step a battery's voltage up far enough to make an arc, and how to wire and fit them into a handheld shaft.</p>"""),
         ],
@@ -255,7 +311,7 @@ GALLERY:testing"""),
         ),
         "hero": {"src": "mech-suit/moving.mp4", "poster": "mech-suit/moving.jpg",
                  "label": "Armaan driving the mech suit forwards and backwards",
-                 "caption": "First drive test: forwards, backwards and turning."},
+                 "caption": "First drive test: forwards, backwards and turning.", "muted": True},
         "facts": [
             ("Dates", "July 2025–present"),
             ("Base", "Electric wheelchair"),
@@ -266,7 +322,7 @@ GALLERY:testing"""),
             ("Current build", """
 <p>The frame, the cannon and a door are done. Next I'm adding a saw arm on the side opposite the cannon. The saw itself is already built. After that I plan to add walls around the frame.</p>
 GALLERY"""),
-            ("Plan and early build", """
+            ("Plan and first build", """
 <p>I started with three sketches: a seat inside a frame of beams, wheels or treads driven by a motor, a claw arm on one side and a cannon with a loader on the other. The first build added wooden panels to the back and sides of the wheelchair.</p>
 GALLERY:plan"""),
             ("What I learned", """
@@ -310,7 +366,7 @@ GALLERY:plan"""),
         "sections": [
             ("How it works", """
 <p>A nozzle in the end cap lets fuel into the combustion chamber. A lighter fitted through a hole in the chamber makes the spark that ignites it, and the pressure from the burning fuel pushes the projectile out of the barrel.</p>"""),
-            ("Build", "GALLERY"),
+            ("Close-up and design", "GALLERY"),
             ("What I learned", """
 <p>The cannon is my earliest project here. Building it taught me how burning fuel in a closed chamber builds pressure, and how to cut and fit PVC so the pressure only has one way out.</p>"""),
         ],

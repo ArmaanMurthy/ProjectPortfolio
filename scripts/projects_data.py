@@ -132,11 +132,11 @@ GALLERY:testing"""),
         "thumb_alt": "The Helping Hand arm laid flat, with its gripper, aluminium links and the electronics on the mounting plate",
         "thumb_pos": "center 50%",
         "one_line": "A voice-controlled robotic arm, worn on the back, for people with essential tremor or Parkinson's disease.",
-        "home_facts": [("Dates", "Jun 2025–Jun 2026"), ("Result", "Lifts 0.5 kg, voice to motion in under 2 s"), ("Recognition", "Silver medal, INSEF; CREST Gold Award")],
+        "home_facts": [("Dates", "Jun 2025–Jun 2026"), ("Result", "Lifts 0.5 kg, voice to motion in under 2 s"), ("Recognition", "Silver, INSEF Regional Fair; CREST Gold Award")],
         "summary": (
             "A robotic arm worn on a backpack frame, for people with essential tremor or Parkinson's disease. "
             "The user says what they want, the arm finds the object and picks it up, so nobody has to hold a "
-            "joystick with shaking hands. It won a silver medal at INSEF and a CREST Gold Award."
+            "joystick with shaking hands. It won silver at the INSEF Regional Fair 2025–26 and a CREST Gold Award."
         ),
         "hero": {"src": "helping-hand/iris-presentation.mp4", "poster": "helping-hand/iris-presentation.jpg",
                  "label": "Helping Hand project video made for IRIS National Fair",
@@ -145,7 +145,7 @@ GALLERY:testing"""),
             ("Dates", "June 2025–June 2026"),
             ("Built with", "ESP32, Raspberry Pi 5, iPhone LiDAR, 3 mm aluminium, 80 kg·cm servos"),
             ("Performance", "0.5 kg payload, about 1.5 hours per charge"),
-            ("Recognition", "Silver medal, INSEF; CREST Gold Award (British Science Association)"),
+            ("Recognition", "Silver, INSEF Regional Fair 2025–26; CREST Gold Award (British Science Association)"),
         ],
         "sections": [
             ("Abstract", """
@@ -172,7 +172,7 @@ GALLERY:testing"""),
 </table>
 <p class="src">Safety factors are from FEA of the two arm links. Voice and positioning accuracy haven't been measured with numbers yet.</p>"""),
             ("Awards", """
-<p>Helping Hand won a silver medal at INSEF and a Gold CREST Award, which the British Science Association gives for extended research and engineering projects.</p>
+<p>Helping Hand won silver at the Indian Science and Engineering Fair (INSEF) Regional Fair 2025–26, and a Gold CREST Award, which the British Science Association gives for extended research and engineering projects.</p>
 GALLERY:awards"""),
             ("Challenges", """
 <dl class="learn">
@@ -214,6 +214,7 @@ GALLERY:walk"""),
             ("img", "helping-hand/with-arm.jpg", "Wearing the arm on its backpack frame", "tall"),
         ],
         "gallery_awards": [
+            ("img", "helping-hand/insef-silver.jpg", "INSEF Regional Fair 2025–26 certificate, Silver", "wide"),
             ("img", "helping-hand/crest-gold.jpg", "Gold CREST Award certificate", "tall"),
         ],
         "gallery_walk": [
@@ -246,6 +247,9 @@ GALLERY:walk"""),
             ("Built with", "ZVS driver, flyback transformer, battery, two electrodes"),
         ],
         "sections": [
+            ("Why I built it", """
+<p>A fascination with lightning led me to study plasma and how it forms. To understand it properly I wanted to make it myself, so I set out to build a handheld device that produces a plasma arc.</p>
+<p>I chose the form of a spear because it reflects the two sides of lightning. Lightning is beautiful and also terrifyingly dangerous, just as a spear can be an ornament on a wall or a weapon.</p>"""),
             ("How it works", """
 <p>The battery and power switch sit at the bottom of the shaft. The ZVS driver turns the battery's DC into a high-frequency current for the flyback transformer, and the transformer's high-voltage output goes to the two electrodes at the top, where the arc forms.</p>"""),
             ("Walkthrough", "GALLERY"),
@@ -283,6 +287,9 @@ GALLERY:walk"""),
             ("Status", "Saw arm and walls next"),
         ],
         "sections": [
+            ("Why I built it", """
+<p>After watching Iron Man, the Hulkbuster suit became my favourite piece of superhero gear, and I wanted to build one for myself. I had no engineering knowledge when I started, so I couldn't build legs and arms. Instead I stripped the idea down to what I saw as the core of a mech suit: a machine the user operates from inside, which moves them around and has offensive capability. The combustion cannon I had already built was the natural choice for one of its arms.</p>
+<p>For mobility I first tried electric skateboards under a platform. Then I saw my grandfather's old electric wheelchair and realised it would work better, since it was already built to carry a seated person and drive. I removed parts of it and fixed a wooden frame to it so I could build on top.</p>"""),
             ("Current build", """
 <p>The frame, the cannon and a door are done. Next I'm adding a saw arm on the side opposite the cannon. The saw itself is already built. After that I plan to add walls around the frame.</p>
 GALLERY"""),
@@ -328,6 +335,8 @@ GALLERY:plan"""),
             ("Built with", "PVC pipe and fittings, end cap with a nozzle, grill igniter wired to two screws"),
         ],
         "sections": [
+            ("Why I built it", """
+<p>Iron Man was the inspiration, in particular the repulsors built into his suit. I wanted to build my own device that could launch a projectile with real force, and a combustion cannon was a version I could make from PVC pipe. It later became one of the arms of my Mech Suit.</p>"""),
             ("How it works", """
 <p>A nozzle in the end cap lets fuel into the combustion chamber. To light it, I took apart a grill igniter, drilled two screws into the combustion chamber and attached the igniter's wires to them. Pressing the igniter makes a spark jump between the screws inside the chamber, which ignites the fuel, and the pressure from the burning fuel pushes the projectile out of the barrel.</p>"""),
             ("Close-up and design", "GALLERY"),

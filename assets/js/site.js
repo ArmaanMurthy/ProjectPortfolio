@@ -18,18 +18,19 @@
   });
 })();
 
-// Hero videos try to start with sound. Browsers often block that until the visitor
-// has clicked something on the site, so fall back to muted with a "Turn sound on" button.
+// Hero videos try to start with sound. Browsers block sound until the visitor has clicked,
+// tapped or pressed a key on the page (scrolling doesn't count), so the video starts muted
+// with a "Turn sound on" button, and the sound comes on at the visitor's first click or tap.
 // Videos marked data-autoview also pause when scrolled out of view and resume when back,
 // unless the visitor paused the video themselves or it has finished.
 (function () {
   document.querySelectorAll('.hero video').forEach(function (v) {
-    var btn = null;
+    var btn = null, autoMuted = false;
     function start() {
       var p = v.play();
       if (p && p.catch) p.catch(function () {
         if (!btn || v.muted) return;
-        v.muted = true; btn.hidden = false;
+        v.muted = true; autoMuted = true; btn.hidden = false;
         v.play().catch(function () {});
       });
     }
@@ -38,8 +39,17 @@
       btn.type = 'button'; btn.className = 'sound'; btn.textContent = 'Turn sound on'; btn.hidden = true;
       v.parentNode.appendChild(btn);
       btn.addEventListener('click', function () { v.muted = false; btn.hidden = true; if (v.paused) v.play(); });
-      v.addEventListener('volumechange', function () { if (!v.muted) btn.hidden = true; });
+      v.addEventListener('volumechange', function () { if (!v.muted) { btn.hidden = true; autoMuted = false; } });
       v.muted = false;
+      // First click, tap or key press anywhere else on the page: switch the sound on.
+      // Clicks on the video itself are left to its own controls.
+      var events = ['pointerdown', 'touchend', 'keydown'];
+      var onGesture = function (e) {
+        if (e.target.closest && e.target.closest('.hero')) return;
+        events.forEach(function (t) { document.removeEventListener(t, onGesture, true); });
+        if (autoMuted) { v.muted = false; }
+      };
+      events.forEach(function (t) { document.addEventListener(t, onGesture, true); });
     }
     if (!v.hasAttribute('data-autoview') || !('IntersectionObserver' in window)) { start(); return; }
     var autoPausing = false, userPaused = false;

@@ -123,7 +123,7 @@ td.big{font-weight:600}
 .learn dd{font-size:16px}
 
 .steps{list-style:none;counter-reset:step;max-width:72ch}
-.steps li{counter-increment:step;position:relative;padding:0 0 var(--s3) 44px;font-size:17px}
+.steps li{counter-increment:step;position:relative;padding:0 0 14px 44px;font-size:16px;line-height:1.55}
 .steps li::before{content:counter(step);position:absolute;left:0;top:1px;width:28px;height:28px;border-radius:50%;background:var(--surface);border:1px solid var(--rule);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center}
 .steps b{font-weight:600}
 .formula{font-variant-numeric:tabular-nums;white-space:nowrap}

@@ -17,7 +17,7 @@ PROJECTS = [
         "thumb": "occa/device-v2.jpg",
         "thumb_alt": "OCCA Version 2 mounted on a wall, its display showing the head count and AC setting",
         "one_line": "A ₹3,500 device that counts the people in a room and sets an ordinary air conditioner to match.",
-        "home_facts": [("Dates", "Jun–Nov 2026"), ("Result", "Up to 36% less AC energy, validated by Blue Star R&amp;D"), ("Recognition", "Silver medal, IRIS National Fair")],
+        "home_facts": [("Dates", "Jun–Nov 2026"), ("Result", "Up to 36% less AC energy, validated by AC manufacturer Blue Star"), ("Recognition", "Silver medal, IRIS National Fair")],
         "summary": (
             "An offline device that counts the people in a room and sets an ordinary air conditioner to match. "
             "It switches the AC off when the room is empty, lowers the set temperature as more people arrive, and "
@@ -37,10 +37,10 @@ PROJECTS = [
             ("Abstract", """
 <div class="abstract">
 <p>Summers are getting hotter and the number of air conditioners in India is expected to rise sharply, yet most room ACs run at one fixed setting whether the room is full or empty. OCCA is a ₹3,514 offline retrofit device that makes an ordinary AC respond to the people in the room. A wide-angle camera on a Raspberry Pi Zero 2 W counts heads on the device itself, so no images are stored or sent, and a DHT11 sensor measures humidity. The Pi controls the AC by infrared, the same way its own remote does, so nothing on the AC is rewired or replaced.</p>
-<p>The AC switches off once the room has been empty for 3 minutes. As more people arrive, the set temperature drops in steps from a comfort base taken from the India Model for Adaptive Comfort, and the AC switches to dry mode when the air stays humid.</p>
-<p>I tested two versions at Blue Star on an inverter split AC with a calibrated energy meter. Version 1 cut the AC's energy use from 4.78 kWh to 3.04 kWh over 4 hours with the same pattern of people in the room, a 36.4% saving. Version 2 used 1.67 kWh over 4.5 hours against an estimated 2.24 kWh without it, a 25.6% saving, and cost 39% less to build. The device itself uses less than 1% of the energy the AC does and pays back its cost in about 360 days.</p>
+<p>The AC switches off once the room has been empty for 3 minutes. As more people arrive, the target temperature is lowered from a seasonal comfort temperature, taken from the India Model for Adaptive Comfort, and then corrected using the measured room temperature. The AC switches to dry mode when the air stays humid.</p>
+<p>I tested two versions at Blue Star, an Indian air-conditioner manufacturer, on an inverter split AC with a calibrated energy meter. Version 1 cut the AC's energy use from 4.78 kWh to 3.04 kWh over 4 hours with the same pattern of people in the room, a 36.4% saving. Version 2 used 1.67 kWh over 4.5 hours against an estimated 2.24 kWh without it, a 25.6% saving, and cost 39% less to build. The device itself uses less than 1% of the energy the AC does and pays back its cost in about 360 days.</p>
 </div>
-<p class="src">Based on the abstract of my project report and the pitch I gave at IRIS National Fair.</p>"""),
+<p class="src">Based on the abstract of my research paper and the pitch I gave at IRIS National Fair.</p>"""),
             ("Why I built it", """
 <p>At a family gathering the living room kept filling up and then emptying out, and the AC stayed on the same setting all evening. It was stuffy when the room was packed and still running after everyone had left.</p>
 <p>Summers are getting hotter and more ACs are being bought every year. I talked to engineers at Blue Star, the AC maker, and they told me cooling based on how many people are in the room was one way to cut the energy ACs use. I built OCCA to test that.</p>"""),
@@ -50,63 +50,37 @@ GALLERY:demo"""),
 <p>A wide-angle camera on a Raspberry Pi Zero 2 W counts the faces in the room. The detection runs on the Pi itself, so no images are stored or sent anywhere and no internet is needed. A DHT11 sensor measures humidity.</p>
 <p>The Pi decides what the AC should be doing (next section) and sends it one complete infrared command, built from the manufacturer's protocol with its checksum. A BC547 transistor drives two IR LEDs in series so the signal reaches the AC from across the room. The device uses less than 1% of the energy the AC does.</p>"""),
             ("Control algorithm", """
-<p>The Pi runs these steps in a continuous loop. Each rule only acts once its condition has held for a set time, because real sensor readings jump around.</p>
+<p>Every few seconds OCCA looks at the room and decides whether the AC needs a new command. It works from four inputs: the head count, the month, and the room temperature and humidity from the DHT11.</p>
 <div class="two">
 <ol class="steps">
-  <li><b>Count the people.</b> The Pi runs face detection on each camera frame. It holds the highest count from the last 30 seconds, so someone who looks down at their phone doesn't drop out of the count.</li>
-  <li><b>Check for an empty room.</b> If the count has been 0 for 3 minutes, OCCA switches the AC off. The delay means it doesn't switch off when someone just steps out.</li>
-  <li><b>Work out the base temperature.</b> The base comes from the India Model for Adaptive Comfort (Manu et al., 2016): <span class="formula">T<sub>base</sub> = 0.28 × T<sub>out</sub> + 17.87</span>, where T<sub>out</sub> is the mean outdoor temperature for the current month, kept within 13–38.5 °C, the range the model was built on. People in India get used to the season, so a slightly warmer setting stays comfortable in hot months and saves energy.</li>
-  <li><b>Lower it as more people arrive.</b> More people means more body heat, so the set temperature drops in steps (see the table). Automatic settings always stay between 18 °C and 28 °C.</li>
-  <li><b>Check the humidity.</b> If humidity has been at or above 65% for 10 minutes, the AC switches to dry mode to take moisture out of the air.</li>
-  <li><b>Send one complete command.</b> If the new setting is different and at least 2 minutes have passed since the last change, OCCA builds a full infrared packet and sends it. The 2-minute gap stops the AC beeping every few seconds.</li>
+  <li><b>Smooth the head count.</b> The raw count jumps when people look down or walk behind each other. OCCA takes the median of the last three frames to remove one-off errors, then the 80th percentile of the last minute, so anyone visible for about a fifth of that minute still counts.</li>
+  <li><b>Switch off an empty room.</b> After 3 minutes with nobody counted, the AC goes off. It comes back on as soon as people are counted again.</li>
+  <li><b>Set a comfort temperature for the season.</b> The India Model for Adaptive Comfort (Manu et al., 2016) gives <span class="formula">comfort = 0.28 × T<sub>month</sub> + 17.87</span>, where T<sub>month</sub> is the month's average outdoor temperature. People who have lived through a hot month are comfortable at a warmer indoor temperature, so the room can sit warmer in summer.</li>
+  <li><b>Lower the target for a busy room.</b> Each seated person gives off about 70–75 W of heat, so the target sent to the AC falls in a straight line from the comfort temperature for 1 person to 18 °C for 20 people, the room's capacity. It always stays between 18 °C and 28 °C.</li>
+  <li><b>Correct it with the measured temperature.</b> The formula can't know the room's size, the sun or the AC's power. After 15 minutes of cooling, OCCA checks the room temperature every 10 minutes and moves the target 1 °C if the room is more than 1.5 °C off comfort, up to 2 °C either way. The head count lets it react within minutes of people arriving; this correction fixes what the estimate got wrong.</li>
+  <li><b>Don't change too often.</b> The setting only changes when the target is at least 0.75 °C from the current one. Colder changes wait at least 5 minutes and warmer ones 10, in case people come back.</li>
+  <li><b>Dry mode for humid air.</b> At 65% humidity or more for 10 minutes, with the room no more than 1 °C above comfort, the AC switches to dry mode. It goes back to cooling at 55% or less, or if the room gets more than 2 °C above comfort. 65% is the upper limit in ASHRAE Standard 62.1.</li>
 </ol>
+<div>
 <table class="rules">
-  <thead><tr><th>People in the room</th><th>What OCCA does</th></tr></thead>
+  <thead><tr><th>People in the room</th><th>Target in November</th></tr></thead>
   <tbody>
-    <tr><td>0, for 3 minutes</td><td>Switches the AC off</td></tr>
-    <tr><td>1</td><td>Cools at the base temperature</td></tr>
-    <tr><td>2–3</td><td>Base − 1 °C</td></tr>
-    <tr><td>4–5</td><td>Base − 2 °C</td></tr>
-    <tr><td>6 or more</td><td>Base − 3 °C</td></tr>
-    <tr><td>Humidity ≥ 65% for 10 min</td><td>Switches to dry mode</td></tr>
+    <tr><td>0, for 3 minutes</td><td>AC off</td></tr>
+    <tr><td>1</td><td>25.6 °C (comfort)</td></tr>
+    <tr><td>2</td><td>25.2 °C</td></tr>
+    <tr><td>3</td><td>24.8 °C</td></tr>
+    <tr><td>4</td><td>24.4 °C</td></tr>
+    <tr><td>6</td><td>23.6 °C</td></tr>
+    <tr><td>20 or more</td><td>18.0 °C</td></tr>
   </tbody>
 </table>
+<p class="src">Before the measured-temperature correction, and rounded to whole degrees before sending, since the AC only takes whole degrees.</p>
 </div>
-<div class="two even">
-<div>
-<h3>The rule in code</h3>
-<p>The temperature rule from the Version 1 firmware (C++ on the ESP32). Version 2 uses the same rule.</p>
-<pre class="code"><code>uint8_t occupancyTargetTemperature(uint8_t people) {
-    int16_t target = adaptiveBaseTemperature(); // IMAC base
-    if (people >= 6)      target -= 3;
-    else if (people >= 4) target -= 2;
-    else if (people >= 2) target -= 1;
-    if (target < 18) target = 18; // safe limits
-    if (target > 28) target = 28;
-    return target;
-}</code></pre>
-</div>
-<div>
-<h3>The infrared packet</h3>
-<p>The AC's protocol carries its whole state (power, mode, fan and temperature) in every packet, so sending a temperature change and then a separate fan change could undo the first. OCCA always sends one complete packet per decision. Each packet is 10 bytes, sent most significant bit first on a 38 kHz carrier. A 0 is a 1.03 ms pulse and a 0.544 ms gap; a 1 is a 1.03 ms pulse and a 2.56 ms gap.</p>
-<table class="rules">
-  <thead><tr><th>Byte</th><th>What it holds</th></tr></thead>
-  <tbody>
-    <tr><td>1</td><td>Start frame, 0x33</td></tr>
-    <tr><td>2</td><td>Fan speed and mode</td></tr>
-    <tr><td>3</td><td>Power, sleep, turbo, swing</td></tr>
-    <tr><td>4</td><td>Temperature, 16–30 °C</td></tr>
-    <tr><td>5–9</td><td>Clock and timer</td></tr>
-    <tr><td>10</td><td>Checksum: NOT(B1 + … + B9)</td></tr>
-  </tbody>
-</table>
-</div>
-</div>
-<p class="src">Version 1 also had a CO₂ sensor. At 1,500 ppm or more for 2 minutes it switched the AC to fan mode, and back to cooling once CO₂ stayed below 1,200 ppm for 5 minutes. Version 2 replaced the CO₂ sensor with the much cheaper DHT11, so that rule was dropped.</p>"""),
+</div>"""),
             ("Challenges", """
 <dl class="learn">
   <dt>Counting, not just presence</dt><dd>My first prototype used a radar presence sensor. It could tell someone was in the room but not how many, and the temperature rule needs a count. I switched to a camera.</dd>
-  <dt>People "disappearing"</dt><dd>The camera only counts faces turned towards it, so someone looking down at their phone dropped out of the count and the AC clicked off and on. The controller now holds the highest count for 30 seconds and waits for the room to stay empty before switching off.</dd>
+  <dt>People "disappearing"</dt><dd>The camera only counts faces turned towards it, so someone looking down at their phone dropped out of the count and the AC clicked off and on. The controller now smooths the count over the last minute and waits for the room to stay empty for 3 minutes before switching off.</dd>
   <dt>Faulty remote codes</dt><dd>I first recorded IR codes from the AC's remote. Decoding them against the manufacturer's protocol sheet showed four faults, including an "energy saver" button that actually sent sleep mode. Now every command is generated from the specification.</dd>
   <dt>Camera view</dt><dd>Version 1's AI camera only saw an 85° cone up to about 3 m, so people at the sides of the room were missed. Version 2 uses a wide-angle camera on a Raspberry Pi, which sees the whole seating area.</dd>
   <dt>IR range</dt><dd>In Version 1 the IR LEDs ran straight off a GPIO pin, which limited how far the signal reached. Version 2 drives them through a BC547 transistor.</dd>
@@ -126,9 +100,9 @@ GALLERY:testing"""),
     <tr><td>Version 2, 20 Nov 2026, 4.5 h</td><td>2.24 kWh*</td><td>1.67 kWh</td><td class="big">25.6%</td></tr>
   </tbody>
 </table>
-<p class="src">Blue Star's R&amp;D team validated the results in the letter shown here. At these savings the device pays back its cost in about 360 days. *Only a 30-minute run without the device was possible for Version 2, so its baseline is estimated and the two savings can't be compared directly.</p>
+<p class="src">The R&amp;D team at Blue Star, the air-conditioner manufacturer, validated the results in the letter shown here. At these savings the device pays back its cost in about 360 days. *Only a 30-minute run without the device was possible for Version 2, so its baseline is estimated and the two savings can't be compared directly.</p>
 </div>
-<figure class="letter"><button class="zoom" type="button" aria-label="Enlarge the Blue Star validation letter"><img src="../assets/media/occa/blue-star-letter.jpg" alt="Validation letter from Blue Star's R&amp;D team" loading="lazy"></button><figcaption>Blue Star's validation letter. Click to enlarge.</figcaption></figure>
+<figure class="letter"><button class="zoom" type="button" aria-label="Enlarge the validation letter from AC manufacturer Blue Star"><img src="../assets/media/occa/blue-star-letter.jpg" alt="Validation letter from Blue Star's R&amp;D team" loading="lazy"></button><figcaption>Validation letter from AC manufacturer Blue Star. Click to enlarge.</figcaption></figure>
 </div>"""),
             ("Versions 1 and 2", "GALLERY"),
             ("IRIS National Fair", "GALLERY:iris"),
@@ -160,8 +134,8 @@ GALLERY:testing"""),
             ("img", "occa/iris-medalists.jpg", "Silver medal winners at IRIS National Fair 2026–27", "wide"),
         ],
         "docs": [
-            ("Blue Star validation letter", "occa/Blue-Star-validation-letter.pdf", "1 page", "short"),
-            ("Project report", "occa/OCCA-report.pdf", "33 pages", ""),
+            ("Validation letter from AC manufacturer Blue Star", "occa/Blue-Star-validation-letter.pdf", "1 page", "short"),
+            ("Research paper", "occa/OCCA-report.pdf", "33 pages", ""),
         ],
     },
     # ------------------------------------------------------------------ Helping Hand

@@ -20,20 +20,43 @@
 
 // Hero videos try to start with sound. Browsers often block that until the visitor
 // has clicked something on the site, so fall back to muted with a "Turn sound on" button.
+// Videos marked data-autoview also pause when scrolled out of view and resume when back,
+// unless the visitor paused the video themselves or it has finished.
 (function () {
   document.querySelectorAll('.hero video').forEach(function (v) {
-    if (v.hasAttribute('data-silent')) { v.play().catch(function () {}); return; }
-    var btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'sound'; btn.textContent = 'Turn sound on'; btn.hidden = true;
-    v.parentNode.appendChild(btn);
-    btn.addEventListener('click', function () { v.muted = false; btn.hidden = true; if (v.paused) v.play(); });
-    v.addEventListener('volumechange', function () { if (!v.muted) btn.hidden = true; });
-    v.muted = false;
-    var p = v.play();
-    if (p && p.catch) p.catch(function () {
-      v.muted = true; btn.hidden = false;
-      v.play().catch(function () {});
+    var btn = null;
+    function start() {
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {
+        if (!btn || v.muted) return;
+        v.muted = true; btn.hidden = false;
+        v.play().catch(function () {});
+      });
+    }
+    if (!v.hasAttribute('data-silent')) {
+      btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'sound'; btn.textContent = 'Turn sound on'; btn.hidden = true;
+      v.parentNode.appendChild(btn);
+      btn.addEventListener('click', function () { v.muted = false; btn.hidden = true; if (v.paused) v.play(); });
+      v.addEventListener('volumechange', function () { if (!v.muted) btn.hidden = true; });
+      v.muted = false;
+    }
+    if (!v.hasAttribute('data-autoview') || !('IntersectionObserver' in window)) { start(); return; }
+    var autoPausing = false, userPaused = false;
+    v.addEventListener('pause', function () {
+      if (autoPausing) { autoPausing = false; return; }
+      if (!v.ended) userPaused = true;
     });
+    v.addEventListener('play', function () { userPaused = false; });
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          if (v.paused && !userPaused && !v.ended) start();
+        } else if (!v.paused) {
+          autoPausing = true; v.pause();
+        }
+      });
+    }, { threshold: 0.5 }).observe(v);
   });
 })();
 

@@ -19,14 +19,15 @@ PROJECTS = [
         "one_line": "A ₹3,500 device that counts the people in a room and sets an ordinary air conditioner to match.",
         "home_facts": [("Dates", "Jun–Nov 2026"), ("Result", "Up to 36% less AC energy, validated by AC manufacturer Blue Star"), ("Recognition", "Silver medal, IRIS National Fair")],
         "summary": (
-            "An offline device that counts the people in a room and sets an ordinary air conditioner to match. "
-            "It switches the AC off when the room is empty, lowers the set temperature as more people arrive, and "
-            "switches to dry mode when the air gets humid. It talks to the AC by infrared, the way the AC's own "
-            "remote does, so nothing on the AC has to be rewired or replaced."
+            "An offline device that cuts the energy an ordinary air conditioner wastes by setting it to match the "
+            "number of people in the room. It switches the AC off when the room is empty, lowers the set temperature "
+            "as more people arrive, and switches to dry mode when the air gets humid. In tests at Blue Star, an Indian "
+            "AC manufacturer, it cut the AC's energy use by up to 36%. It talks to the AC by infrared, the way the "
+            "AC's own remote does, so nothing on the AC has to be rewired or replaced."
         ),
         "hero": {"src": "occa/iris-presentation.mp4", "poster": "occa/iris-presentation.jpg",
                  "label": "OCCA project video made for IRIS National Fair",
-                 "caption": "The video I made for IRIS National Fair 2026–27."},
+                 "caption": "The video I made for IRIS National Fair 2026–27.", "autoview": True},
         "facts": [
             ("Dates", "June–November 2026"),
             ("Cost", "₹3,514 (Version 2)"),
@@ -42,8 +43,8 @@ PROJECTS = [
 </div>
 <p class="src">Based on the abstract of my research paper and the pitch I gave at IRIS National Fair.</p>"""),
             ("Why I built it", """
-<p>At a family gathering the living room kept filling up and then emptying out, and the AC stayed on the same setting all evening. It was stuffy when the room was packed and still running after everyone had left.</p>
-<p>Summers are getting hotter and more ACs are being bought every year. I talked to engineers at Blue Star, the AC maker, and they told me cooling based on how many people are in the room was one way to cut the energy ACs use. I built OCCA to test that.</p>"""),
+<p>Summers are getting hotter, so more people are buying air conditioners. More ACs use more energy, which adds to the rising temperatures, and hotter summers lead to even more ACs being bought. I realised that to break this cycle, ACs had to become more efficient.</p>
+<p>At a family gathering the living room kept filling up and then emptying out, and the AC stayed on the same setting all evening. It was stuffy when the room was packed and still running after everyone had left. I talked to engineers at Blue Star, the AC manufacturer, and they told me that cooling based on how many people are in the room was one way to cut the energy ACs use. I built OCCA to test that.</p>"""),
             ("Demo", """
 GALLERY:demo"""),
             ("How it works", """
@@ -51,7 +52,6 @@ GALLERY:demo"""),
 <p>The Pi decides what the AC should be doing (next section) and sends it one complete infrared command, built from the manufacturer's protocol with its checksum. A BC547 transistor drives two IR LEDs in series so the signal reaches the AC from across the room. The device uses less than 1% of the energy the AC does.</p>"""),
             ("Control algorithm", """
 <p>Every few seconds OCCA looks at the room and decides whether the AC needs a new command. It works from four inputs: the head count, the month, and the room temperature and humidity from the DHT11.</p>
-<div class="two">
 <ol class="steps">
   <li><b>Smooth the head count.</b> The raw count jumps when people look down or walk behind each other. OCCA takes the median of the last three frames to remove one-off errors, then the 80th percentile of the last minute, so anyone visible for about a fifth of that minute still counts.</li>
   <li><b>Switch off an empty room.</b> After 3 minutes with nobody counted, the AC goes off. It comes back on as soon as people are counted again.</li>
@@ -60,23 +60,7 @@ GALLERY:demo"""),
   <li><b>Correct it with the measured temperature.</b> The formula can't know the room's size, the sun or the AC's power. After 15 minutes of cooling, OCCA checks the room temperature every 10 minutes and moves the target 1 °C if the room is more than 1.5 °C off comfort, up to 2 °C either way. The head count lets it react within minutes of people arriving; this correction fixes what the estimate got wrong.</li>
   <li><b>Don't change too often.</b> The setting only changes when the target is at least 0.75 °C from the current one. Colder changes wait at least 5 minutes and warmer ones 10, in case people come back.</li>
   <li><b>Dry mode for humid air.</b> At 65% humidity or more for 10 minutes, with the room no more than 1 °C above comfort, the AC switches to dry mode. It goes back to cooling at 55% or less, or if the room gets more than 2 °C above comfort. 65% is the upper limit in ASHRAE Standard 62.1.</li>
-</ol>
-<div>
-<table class="rules">
-  <thead><tr><th>People in the room</th><th>Target in November</th></tr></thead>
-  <tbody>
-    <tr><td>0, for 3 minutes</td><td>AC off</td></tr>
-    <tr><td>1</td><td>25.6 °C (comfort)</td></tr>
-    <tr><td>2</td><td>25.2 °C</td></tr>
-    <tr><td>3</td><td>24.8 °C</td></tr>
-    <tr><td>4</td><td>24.4 °C</td></tr>
-    <tr><td>6</td><td>23.6 °C</td></tr>
-    <tr><td>20 or more</td><td>18.0 °C</td></tr>
-  </tbody>
-</table>
-<p class="src">Before the measured-temperature correction, and rounded to whole degrees before sending, since the AC only takes whole degrees.</p>
-</div>
-</div>"""),
+</ol>"""),
             ("Challenges", """
 <dl class="learn">
   <dt>Counting, not just presence</dt><dd>My first prototype used a radar presence sensor. It could tell someone was in the room but not how many, and the temperature rule needs a count. I switched to a camera.</dd>
@@ -148,20 +132,20 @@ GALLERY:testing"""),
         "thumb_alt": "The Helping Hand arm laid flat, with its gripper, aluminium links and the electronics on the mounting plate",
         "thumb_pos": "center 50%",
         "one_line": "A voice-controlled robotic arm, worn on the back, for people with essential tremor or Parkinson's disease.",
-        "home_facts": [("Dates", "Jun 2025–Jun 2026"), ("Result", "Lifts 0.5 kg, voice to motion in under 2 s"), ("Recognition", "Silver medal, INSEF")],
+        "home_facts": [("Dates", "Jun 2025–Jun 2026"), ("Result", "Lifts 0.5 kg, voice to motion in under 2 s"), ("Recognition", "Silver medal, INSEF; CREST Gold Award")],
         "summary": (
             "A robotic arm worn on a backpack frame, for people with essential tremor or Parkinson's disease. "
             "The user says what they want, the arm finds the object and picks it up, so nobody has to hold a "
-            "joystick with shaking hands. It won a silver medal at INSEF."
+            "joystick with shaking hands. It won a silver medal at INSEF and a CREST Gold Award."
         ),
         "hero": {"src": "helping-hand/iris-presentation.mp4", "poster": "helping-hand/iris-presentation.jpg",
                  "label": "Helping Hand project video made for IRIS National Fair",
-                 "caption": "The video I made for IRIS National Fair, showing Version 2."},
+                 "caption": "The video I made for IRIS National Fair, showing Version 2.", "autoview": True},
         "facts": [
             ("Dates", "June 2025–June 2026"),
             ("Built with", "ESP32, Raspberry Pi 5, iPhone LiDAR, 3 mm aluminium, 80 kg·cm servos"),
             ("Performance", "0.5 kg payload, about 1.5 hours per charge"),
-            ("Recognition", "Silver medal, INSEF"),
+            ("Recognition", "Silver medal, INSEF; CREST Gold Award (British Science Association)"),
         ],
         "sections": [
             ("Abstract", """
@@ -187,6 +171,9 @@ GALLERY:testing"""),
   </tbody>
 </table>
 <p class="src">Safety factors are from FEA of the two arm links. Voice and positioning accuracy haven't been measured with numbers yet.</p>"""),
+            ("Awards", """
+<p>Helping Hand won a silver medal at INSEF and a Gold CREST Award, which the British Science Association gives for extended research and engineering projects.</p>
+GALLERY:awards"""),
             ("Challenges", """
 <dl class="learn">
   <dt>Too heavy to wear</dt><dd>I first chose 8 mm polycarbonate, but the torque calculations showed the shoulder and elbow would need 150 kg·cm motors I couldn't afford. 3 mm aluminium brought that down to about 100 kg·cm, and triangular cut-outs brought it within the 80 kg·cm motors. FEA showed the cut-outs kept the safety factor above the margin I needed.</dd>
@@ -225,6 +212,9 @@ GALLERY:walk"""),
             ("img", "helping-hand/components.jpg", "Arm and electronics assembled on the mounting plate", "tall"),
             ("img", "helping-hand/back.jpg", "Backpack frame and arm", "tall"),
             ("img", "helping-hand/with-arm.jpg", "Wearing the arm on its backpack frame", "tall"),
+        ],
+        "gallery_awards": [
+            ("img", "helping-hand/crest-gold.jpg", "Gold CREST Award certificate", "tall"),
         ],
         "gallery_walk": [
             ("video", "helping-hand/v1-explanation.mp4", "Version 1, table-mounted: explaining voice control", "wide"),
@@ -324,10 +314,10 @@ GALLERY:plan"""),
         "dates": "Jun–Nov 2024",
         "thumb": "cannon/close-up.jpg",
         "thumb_alt": "The PVC combustion cannon on a table",
-        "one_line": "A combustion cannon made from PVC pipe, fired by a lighter's spark.",
+        "one_line": "A combustion cannon made from PVC pipe, lit by a spark from a grill igniter wired into the chamber.",
         "home_facts": [("Dates", "Jun–Nov 2024")],
         "summary": (
-            "A combustion cannon made from PVC pipe. Fuel goes into the chamber, a spark from a lighter ignites it, "
+            "A combustion cannon made from PVC pipe. Fuel goes into the chamber, a spark between two screws inside it ignites it, "
             "and the pressure can only escape down the barrel, taking the projectile with it."
         ),
         "hero": {"src": "cannon/demo.mp4", "poster": "cannon/demo.jpg",
@@ -335,11 +325,11 @@ GALLERY:plan"""),
                  "caption": "Firing the second version."},
         "facts": [
             ("Dates", "June–November 2024"),
-            ("Built with", "PVC pipe and fittings, end cap with a nozzle, lighter igniter"),
+            ("Built with", "PVC pipe and fittings, end cap with a nozzle, grill igniter wired to two screws"),
         ],
         "sections": [
             ("How it works", """
-<p>A nozzle in the end cap lets fuel into the combustion chamber. A lighter fitted through a hole in the chamber makes the spark that ignites it, and the pressure from the burning fuel pushes the projectile out of the barrel.</p>"""),
+<p>A nozzle in the end cap lets fuel into the combustion chamber. To light it, I took apart a grill igniter, drilled two screws into the combustion chamber and attached the igniter's wires to them. Pressing the igniter makes a spark jump between the screws inside the chamber, which ignites the fuel, and the pressure from the burning fuel pushes the projectile out of the barrel.</p>"""),
             ("Close-up and design", "GALLERY"),
             ("What I learned", """
 <p>The cannon is my earliest project here. Building it taught me how burning fuel in a closed chamber builds pressure, and how to cut and fit PVC so the pressure only has one way out.</p>"""),

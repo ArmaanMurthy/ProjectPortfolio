@@ -169,6 +169,7 @@ def project_page(i, proj):
     p = PREFIX["project"]
     h = proj["hero"]
     silent = " muted data-silent" if h.get("muted") else ""
+    silent += " data-autoview" if h.get("autoview") else ""
     hero = (f'<figure class="hero"><video src="{p}assets/media/{h["src"]}" poster="{p}assets/media/{h["poster"]}" '
             f'playsinline controls preload="auto"{silent} aria-label="{escape(h["label"])}"></video></figure>\n'
             f'    <p class="cap">{h["caption"]}</p>')

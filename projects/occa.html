@@ -50,7 +50,7 @@
     <header class="p-head" id="top">
       <p class="pos">Project 1 of 5</p>
       <h1>OCCA: occupancy-controlled cooling</h1>
-      <p>An offline device that counts the people in a room and sets an ordinary air conditioner to match. It switches the AC off when the room is empty, lowers the set temperature as more people arrive, and switches to dry mode when the air gets humid. It talks to the AC by infrared, the way the AC's own remote does, so nothing on the AC has to be rewired or replaced.</p>
+      <p>An offline device that cuts the energy an ordinary air conditioner wastes by setting it to match the number of people in the room. It switches the AC off when the room is empty, lowers the set temperature as more people arrive, and switches to dry mode when the air gets humid. In tests at Blue Star, an Indian AC manufacturer, it cut the AC's energy use by up to 36%. It talks to the AC by infrared, the way the AC's own remote does, so nothing on the AC has to be rewired or replaced.</p>
     </header>
 
     <dl class="facts">
@@ -62,7 +62,7 @@
 
     <nav class="jump" aria-label="Jump to a section"><span>Jump to</span><a href="#abstract">Abstract</a><a href="#why-i-built-it">Why I built it</a><a href="#demo">Demo</a><a href="#how-it-works">How it works</a><a href="#control-algorithm">Control algorithm</a><a href="#challenges">Challenges</a><a href="#testing">Testing</a><a href="#results">Results</a><a href="#versions-1-and-2">Versions 1 and 2</a><a href="#iris-national-fair">IRIS National Fair</a><a href="#what-i-learned">What I learned</a><a href="#documents">Documents</a></nav>
 
-    <figure class="hero"><video src="../assets/media/occa/iris-presentation.mp4" poster="../assets/media/occa/iris-presentation.jpg" playsinline controls preload="auto" aria-label="OCCA project video made for IRIS National Fair"></video></figure>
+    <figure class="hero"><video src="../assets/media/occa/iris-presentation.mp4" poster="../assets/media/occa/iris-presentation.jpg" playsinline controls preload="auto" data-autoview aria-label="OCCA project video made for IRIS National Fair"></video></figure>
     <p class="cap">The video I made for IRIS National Fair 2026–27.</p>
 
     <section class="sec" id="abstract">
@@ -78,8 +78,8 @@
     <section class="sec" id="why-i-built-it">
       <h2>Why I built it</h2>
       <div class="body">
-<p>At a family gathering the living room kept filling up and then emptying out, and the AC stayed on the same setting all evening. It was stuffy when the room was packed and still running after everyone had left.</p>
-<p>Summers are getting hotter and more ACs are being bought every year. I talked to engineers at Blue Star, the AC maker, and they told me cooling based on how many people are in the room was one way to cut the energy ACs use. I built OCCA to test that.</p></div>
+<p>Summers are getting hotter, so more people are buying air conditioners. More ACs use more energy, which adds to the rising temperatures, and hotter summers lead to even more ACs being bought. I realised that to break this cycle, ACs had to become more efficient.</p>
+<p>At a family gathering the living room kept filling up and then emptying out, and the AC stayed on the same setting all evening. It was stuffy when the room was packed and still running after everyone had left. I talked to engineers at Blue Star, the AC manufacturer, and they told me that cooling based on how many people are in the room was one way to cut the energy ACs use. I built OCCA to test that.</p></div>
     </section>
     <section class="sec" id="demo">
       <h2>Demo</h2>
@@ -100,7 +100,6 @@
       <h2>Control algorithm</h2>
       <div class="body">
 <p>Every few seconds OCCA looks at the room and decides whether the AC needs a new command. It works from four inputs: the head count, the month, and the room temperature and humidity from the DHT11.</p>
-<div class="two">
 <ol class="steps">
   <li><b>Smooth the head count.</b> The raw count jumps when people look down or walk behind each other. OCCA takes the median of the last three frames to remove one-off errors, then the 80th percentile of the last minute, so anyone visible for about a fifth of that minute still counts.</li>
   <li><b>Switch off an empty room.</b> After 3 minutes with nobody counted, the AC goes off. It comes back on as soon as people are counted again.</li>
@@ -109,23 +108,7 @@
   <li><b>Correct it with the measured temperature.</b> The formula can't know the room's size, the sun or the AC's power. After 15 minutes of cooling, OCCA checks the room temperature every 10 minutes and moves the target 1 °C if the room is more than 1.5 °C off comfort, up to 2 °C either way. The head count lets it react within minutes of people arriving; this correction fixes what the estimate got wrong.</li>
   <li><b>Don't change too often.</b> The setting only changes when the target is at least 0.75 °C from the current one. Colder changes wait at least 5 minutes and warmer ones 10, in case people come back.</li>
   <li><b>Dry mode for humid air.</b> At 65% humidity or more for 10 minutes, with the room no more than 1 °C above comfort, the AC switches to dry mode. It goes back to cooling at 55% or less, or if the room gets more than 2 °C above comfort. 65% is the upper limit in ASHRAE Standard 62.1.</li>
-</ol>
-<div>
-<table class="rules">
-  <thead><tr><th>People in the room</th><th>Target in November</th></tr></thead>
-  <tbody>
-    <tr><td>0, for 3 minutes</td><td>AC off</td></tr>
-    <tr><td>1</td><td>25.6 °C (comfort)</td></tr>
-    <tr><td>2</td><td>25.2 °C</td></tr>
-    <tr><td>3</td><td>24.8 °C</td></tr>
-    <tr><td>4</td><td>24.4 °C</td></tr>
-    <tr><td>6</td><td>23.6 °C</td></tr>
-    <tr><td>20 or more</td><td>18.0 °C</td></tr>
-  </tbody>
-</table>
-<p class="src">Before the measured-temperature correction, and rounded to whole degrees before sending, since the AC only takes whole degrees.</p>
-</div>
-</div></div>
+</ol></div>
     </section>
     <section class="sec" id="challenges">
       <h2>Challenges</h2>
